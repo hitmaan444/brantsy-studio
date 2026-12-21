@@ -83,12 +83,12 @@ a{color:inherit}
     </div>
     <div class="phone" aria-label="Phone showing a concept coffee website that scrolls as you scroll">
       <div class="scr"><div class="feed">
-        <div class="f1"><i>Ember<br>Roasters</i></div>
+        <div class="f1"><i>Your<br>Café</i></div>
         <div class="f2"><div><div class="cup"></div><p>Fresh roast, daily</p></div></div>
         <div class="f3">Single origin.<br>Slow pour.</div>
         <div class="f4">Order ahead →</div>
       </div></div>
-      <small>Ember Roasters: concept demo</small>
+      <small>Your Café: concept demo</small>
     </div>
   </div>
 </section>
@@ -140,7 +140,7 @@ a{color:inherit}
   <div class="st">
     <div class="band hd"><h2 class="mk">Sites we made</h2><div class="nav"><button type="button" id="w-prev" aria-label="Previous site">←</button><button type="button" id="w-next" aria-label="Next site">→</button></div></div>
     <div class="rail band" id="rail"><div id="track"></div></div>
-    <p class="note band"><span class="sw">Swipe for more →</span> Concept = a demo brand we invented to show what your site could do.</p>
+    <p class="note band"><span class="sw">Swipe for more →</span> Concept = a demo site we made to show what your site could do.</p>
   </div>
 </section>
 
@@ -218,11 +218,11 @@ const FB=(BR.cfg&&BR.cfg.facebook)||'https://www.facebook.com/search/top?q=Brant
 const GH='https://github.com/hitmaan444';
 // Concept demos: each preview opens its live demo site and shows a real screenshot of it
 const DEMO={
- Gym:{url:'https://hitmaan444.github.io/gym-demo/',img:'img/demo-gym.jpg'},
- Barbershop:{url:'https://hitmaan444.github.io/barbershop-demo/',img:'img/demo-barbershop.jpg'},
- Coffee:{url:'https://hitmaan444.github.io/cafe-demo/',img:'img/demo-cafe.jpg',pos:'30% 50%'},
- Dental:{url:'https://hitmaan444.github.io/dental-demo/',img:'img/demo-dental.jpg'}};
-const demo=w=>{const d=w.tag==='Concept'&&DEMO[w.kind];return d?Object.assign({},w,{url:d.url,img:w.img||d.img,pos:d.pos||'50% 50%'}):w};
+ Gym:{title:'Your Gym',url:'https://hitmaan444.github.io/gym-demo/',img:'img/demo-gym.jpg'},
+ Barbershop:{title:'Your Barbershop',url:'https://hitmaan444.github.io/barbershop-demo/',img:'img/demo-barbershop.jpg'},
+ Coffee:{title:'Your Café',url:'https://hitmaan444.github.io/cafe-demo/',img:'img/demo-cafe.jpg',pos:'30% 50%'},
+ Dental:{title:'Your Clinic',url:'https://hitmaan444.github.io/dental-demo/',img:'img/demo-dental.jpg'}};
+const demo=w=>{const d=w.tag==='Concept'&&DEMO[w.kind];return d?Object.assign({},w,{title:d.title,url:d.url,img:w.img||d.img,pos:d.pos||'50% 50%'}):w};
 document.querySelectorAll('.fb').forEach(a=>{a.href=FB;if(!a.dataset.track)a.dataset.track='facebook:'+(a.closest('header')?'nav':'hero')});
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -233,10 +233,10 @@ const url=u=>/^https?:\/\//i.test(u||'')?u:'#';
 let work=[
  {title:'iraklijaparize.com',kind:'Actor portfolio',tag:'Client',url:'https://iraklijaparize.com',bg:'#111111',fg:'#f6ecd6',art:'Actor|portfolio'},
  {title:'Metropol: Kavtaradze',kind:'Real-estate landing page',tag:'Client',url:'https://www.facebook.com/metropol.ge',bg:'#1d2a3a',fg:'#e8d9b8',art:'Metropol'},
- {title:'Forge Gym',kind:'Gym',tag:'Concept',url:'https://hitmaan444.github.io/gym-demo/',bg:'#ff5a1f',fg:'#111111',art:'FORGE'},
- {title:'Harlow & Sons',kind:'Barbershop',tag:'Concept',url:'https://hitmaan444.github.io/barbershop-demo/',bg:'#2f4a3a',fg:'#f3e7cf',art:'Harlow|& Sons'},
- {title:'Ember Roasters',kind:'Coffee',tag:'Concept',url:'https://hitmaan444.github.io/cafe-demo/',bg:'#5b3420',fg:'#f3d9b4',art:'Ember|Roasters'},
- {title:'Smile Studio',kind:'Dental',tag:'Concept',url:'https://hitmaan444.github.io/dental-demo/',bg:'#bfe6ff',fg:'#0d3550',art:'Smile|Studio'}
+ {title:'Your Gym',kind:'Gym',tag:'Concept',url:'https://hitmaan444.github.io/gym-demo/',bg:'#ff5a1f',fg:'#111111',art:'Your|Gym'},
+ {title:'Your Barbershop',kind:'Barbershop',tag:'Concept',url:'https://hitmaan444.github.io/barbershop-demo/',bg:'#2f4a3a',fg:'#f3e7cf',art:'Your|Barbershop'},
+ {title:'Your Café',kind:'Coffee',tag:'Concept',url:'https://hitmaan444.github.io/cafe-demo/',bg:'#5b3420',fg:'#f3d9b4',art:'Your|Café'},
+ {title:'Your Clinic',kind:'Dental',tag:'Concept',url:'https://hitmaan444.github.io/dental-demo/',bg:'#bfe6ff',fg:'#0d3550',art:'Your|Clinic'}
 ];
 let pk=[
  {name:'Start site',price:'400 ₾',price_prefix:'from ',price_suffix:'',delivery:'1–2 days',bar:12,blurb:'One page that moves. Perfect to get online fast.',tag:'',highlight:false},
