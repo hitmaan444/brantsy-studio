@@ -59,17 +59,17 @@ a{color:inherit}
 .phone .scr{position:absolute;inset:0;border-radius:32px;overflow:hidden;background:#1b120d;container-type:size}
 .feed{transform:translateY(calc(var(--f,0)*-100cqh));will-change:transform}
 .feed>div{position:relative;height:100cqh;overflow:hidden;display:flex;flex-direction:column;padding:13cqw 7cqw 9cqw;background:center/cover no-repeat;background-image:var(--bg)}
-.feed>div::before{content:"";position:absolute;inset:0;background:var(--sh)}
-.feed>div>*{position:relative}
-.feed nav{order:-2;display:flex;align-items:center;justify-content:space-between;font-size:4.2cqw;font-weight:700;letter-spacing:.06em}
+.feed>div::before{content:"";position:absolute;inset:0;z-index:0;background:var(--sh)}
+.feed>div>*{position:relative;z-index:1}
+.feed nav{display:flex;align-items:center;justify-content:space-between;font-size:4.2cqw;font-weight:700;letter-spacing:.06em}
 .feed nav i{width:6cqw;height:3.6cqw;border-block:.7cqw solid currentColor;position:relative}
 .feed nav i::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:.7cqw solid currentColor;transform:translateY(-50%)}
 .feed h4{margin:auto 0 0;font-weight:400;line-height:.95}
 .feed p{margin:3cqw 0 5cqw;font-size:4.6cqw;line-height:1.3}
 .feed b{align-self:flex-start;padding:2.6cqw 5cqw;border-radius:99px;font-size:4cqw}
 .feed .c1{--bg:url(img/phone/cafe.jpg);--sh:linear-gradient(#f3ece4 0,#f3ece4e0 22%,transparent 46%,transparent 62%,#2a1a10e6 100%);color:#2b1a12}
-.feed .c1 h4{order:-1;margin:9cqw 0 0;font:800 15cqw/.92 Fraunces,Georgia,serif;letter-spacing:-.02em}
-.feed .c1 p{margin-top:auto;color:#f3e3c8}
+.feed .c1 h4{margin:9cqw 0 0;font:800 15cqw/.92 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.feed .c1 p{margin:auto 0 5cqw;color:#f3e3c8}
 .feed .c1 b{background:#f3e3c8;color:#2b1a12}
 .feed .c2{--bg:url(img/phone/gym.jpg);--sh:linear-gradient(#0009,transparent 30%,transparent 45%,#000d 85%);color:#fff}
 .feed .c2 h4{font:400 26cqw/.85 'Bebas Neue',Impact,sans-serif;letter-spacing:.01em}
