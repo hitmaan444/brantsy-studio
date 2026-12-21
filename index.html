@@ -91,13 +91,23 @@ a{color:inherit}
 .phone small{position:absolute;bottom:-34px;left:-40px;right:-40px;text-align:center;font-size:13px;opacity:.9;white-space:nowrap}
 #hero .bolt.a{--w:clamp(56px,6vw,100px);left:46%;top:18%;transform:translateY(calc(var(--p,0)*-6vh)) rotate(calc(-14deg - var(--p,0)*30deg))}
 #hero .bolt.b{--w:clamp(40px,4.5vw,76px);right:3%;bottom:10%;transform:rotate(calc(20deg + var(--p,0)*50deg))}
-@media(max-width:899px){#hero .st{grid-template-columns:1fr;align-content:start;gap:40px;padding-top:100px;padding-bottom:72px}#hero h1{font-size:clamp(46px,12.5vw,84px)}#hero p{margin:14px 0 20px}.phone{width:min(230px,58vw);border-width:8px;border-radius:34px}.phone .scr{border-radius:26px}#hero .bolt.a{left:auto;right:6%;top:13%}#hero .bolt.b{bottom:4%}}
+#hero .bolt.c{--w:clamp(30px,3vw,52px);left:2%;top:15%;transform:translateY(calc(var(--p,0)*4vh)) rotate(calc(-25deg + var(--p,0)*25deg))}
+#hero .bolt.d{--w:clamp(28px,2.6vw,46px);left:38%;bottom:12%;transform:rotate(calc(15deg - var(--p,0)*35deg))}
+#hero .bolt.e{--w:clamp(44px,4.6vw,80px);right:5%;top:14%;transform:translateY(calc(var(--p,0)*-5vh)) rotate(calc(22deg + var(--p,0)*20deg))}
+#hero .bolt.f{--w:clamp(24px,2.2vw,40px);left:57%;top:62%;transform:rotate(calc(-10deg + var(--p,0)*40deg))}
+#hero .made{display:inline-block;font-size:clamp(14px,1.2vw,18px);margin-bottom:14px;transform:rotate(-4deg)}
+@media(max-width:899px){#hero .bolt.d,#hero .bolt.f{display:none}#hero .bolt.c{top:11%;left:auto;right:30%}#hero .bolt.e{top:auto;bottom:30%;right:4%}#hero .st{grid-template-columns:1fr;align-content:start;gap:40px;padding-top:100px;padding-bottom:72px}#hero h1{font-size:clamp(46px,12.5vw,84px)}#hero p{margin:14px 0 20px}.phone{width:min(230px,58vw);border-width:8px;border-radius:34px}.phone .scr{border-radius:26px}#hero .bolt.a{left:auto;right:6%;top:13%}#hero .bolt.b{bottom:4%}}
 </style>
 <section id="hero" data-s="pin">
   <div class="st band">
     <svg class="bolt a" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" transform="translate(4 4)"/><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#f6ecd6" stroke="#111" stroke-width="4" stroke-linejoin="round"/></svg>
     <svg class="bolt b" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#111"/></svg>
+    <svg class="bolt c" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>
+    <svg class="bolt d" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#111"/></svg>
+    <svg class="bolt e" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" transform="translate(4 4)"/><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#f6ecd6" stroke="#111" stroke-width="4" stroke-linejoin="round"/></svg>
+    <svg class="bolt f" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#f6ecd6" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>
     <div class="copy">
+      <span class="tape made">MADE IN TBILISI ⚡</span>
       <h1 class="mk"><span class="l1">Websites</span><span class="l2">that move.</span></h1>
       <p>Scroll-animated websites for Tbilisi businesses. Live in days, not months.</p>
       <a class="btn fb" href="#">Get your site →</a>
