@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BRANTSY admin</title>
+<meta name="claude:search" content="Admin panel for the BRANTSY Studio website. After signing in, the owner manages leads from the site form, clients, orders and payments, edits portfolio items and packages shown on the site, and sees visit stats from Facebook ads. Red and cream brand look with tabs, lists and edit dialogs, like a small CRM or website back office.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Archivo:wght@400;600;800&family=Anton&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#d42a1c;--bg:light-dark(#f6ecd6,#17120f);--card:light-dark(#fff,#221b17);--ink:light-dark(#111,#f6ecd6);--line:light-dark(#111,#f6ecd6);--mute:light-dark(#5c5248,#b9ad9c);--blue:#8fd0ff;--good:light-dark(#1b7a3d,#5fd18a);--mark:'Permanent Marker','Marker Felt',cursive;--tape:'Anton',Impact,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.tape{display:inline-block;background:#111;color:#f6ecd6;font-family:var(--tape);letter-spacing:.04em;padding:.12em .55em .08em;transform:rotate(-3deg)}
+button,.b{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border:3px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.p{background:#111;color:#f6ecd6;border-color:#111}
+:root:not([data-theme=light]) button.p{box-shadow:0 0 0 2px #f6ecd6}
+button.r{border-color:var(--red);color:var(--red)}
+button.s{min-height:36px;padding:0 12px;font-size:14px;border-width:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:70px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.mute{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#hd{background:var(--red);color:#f6ecd6;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px;border-bottom:4px solid #111}
+#hd .lg{font:400 26px var(--mark);color:#f6ecd6;-webkit-text-stroke:.09em #111;paint-order:stroke fill;text-shadow:.06em .07em 0 var(--blue);text-decoration:none}
+#hd .who{margin-left:auto;font-size:14px}
+#hd button{background:#111;color:#f6ecd6;border-color:#111;min-height:38px}
+#tabs{display:flex;gap:6px;padding-block:12px;border-bottom:3px solid var(--line);overflow-x:auto}
+#tabs a{flex:none;text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;border:2px solid transparent}
+#tabs a[aria-current=page]{background:#111;color:#f6ecd6}
+:root:not([data-theme=light]) #tabs a[aria-current=page]{background:#f6ecd6;color:#111}
+#tabs a .n{background:var(--red);color:#fff;border-radius:999px;padding:0 7px;font-size:13px;margin-left:4px}
+</style>
+<header id="hd" class="band"><a class="lg" href="../index.html">BRANTSY</a><span class="tape">ADMIN</span><span class="who" id="who"></span><button id="out" hidden>Sign out</button></header>
+<nav id="tabs" class="band" hidden>
+  <a href="#leads">Leads<span class="n" id="n-new" hidden></span></a><a href="#orders">Orders</a><a href="#portfolio">Portfolio</a><a href="#packages">Packages</a><a href="#stats">Stats</a>
+</nav>
+
+<style>
+main{padding-block:22px 60px;max-width:1240px}
+.gate{max-width:420px;margin:8vh auto;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:26px;box-shadow:8px 8px 0 var(--line);display:grid;gap:14px}
+.gate h1{margin:0;font:400 34px/1.1 var(--mark)}
+.gate code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar h2{margin:0 auto 0 0;font:400 clamp(30px,4vw,44px)/1.05 var(--mark)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button[aria-pressed=true]{background:#111;color:#f6ecd6;border-color:#111}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:400 30px/1.1 var(--tape)}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hot{background:var(--red);color:#fff;border-color:#111}.kpi.hot span{color:#ffe4dc}
+.list{display:grid;gap:12px}
+.it{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.it .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.it .top b{font-size:18px}
+.it .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.it .acts select{width:auto;min-height:36px;padding:4px 8px}
+.it p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.st{font:13px/1 Archivo;font-weight:800;padding:4px 8px;border-radius:999px;border:2px solid var(--line)}
+.st.new,.st.brief{background:var(--red);color:#fff;border-color:var(--red)}
+.st.won,.st.live{background:var(--good);color:#fff;border-color:var(--good)}
+.st.lost,.st.cancelled,.st.paused{opacity:.6}
+.empty{padding:40px 20px;text-align:center;border:3px dashed var(--line);border-radius:14px}
+.empty b{display:block;font:400 26px var(--mark);margin-bottom:6px}
+.sw{display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid var(--line);vertical-align:middle}
+.off{opacity:.5}
+.hbar{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.hbar i{display:block;height:14px;border-radius:7px;background:var(--red)}
+.hbar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.days{display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:2px solid var(--line);padding-top:10px}
+.days div{flex:1;background:var(--red);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.days div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#111;color:#fff;font-size:13px;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h3{margin:0 0 8px;font-size:18px}
+.money{font-variant-numeric:tabular-nums}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#f6ecd6;padding:10px 18px;border-radius:999px;font-weight:600;z-index:20}
+dialog{border:3px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:0;width:min(560px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{display:grid;gap:12px;padding:20px}
+dialog h3{margin:0;font:400 28px var(--mark)}
+dialog .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
+dialog .row .grow{margin-right:auto}
+dialog .ck{display:flex;align-items:center;gap:8px;grid-template-columns:none}
+dialog .ck input{width:22px;min-height:22px}
+dialog .err{color:var(--red);font-weight:600}
+</style>
+<main id="app" class="band"><p class="mute">Loading…</p></main>
+<div id="toast" hidden role="status"></div>
+<dialog id="dlg"></dialog>
+
+<script src="../js/config.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const C=window.BRANTSY_CONFIG||{};
+const $=id=>document.getElementById(id);
+const app=$('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gel=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ₾';
+const when=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const day=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+const localISO=d=>{const z=new Date(d);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
+let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)};
+
+if(!(C.supabaseUrl&&C.supabaseAnonKey&&window.supabase)){
+  app.innerHTML=`<div class="gate"><h1>Not connected</h1><p>Add your Supabase URL and anon key to <code>js/config.js</code>, then reload. Steps are in <code>SETUP.md</code>.</p></div>`;
+} else {
+const db=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
+const S={leads:[],clients:[],orders:[],payments:[],portfolio:[],packages:[],leadFilter:'new',q:'',range:30};
+const LEAD_ST=['new','contacted','won','lost'];
+const ORDER_ST=['brief','design','build','review','live','paused','cancelled'];
+const ACTIVE=['brief','design','build','review'];
+
+// ───── field specs for the edit dialog ─────
+const F={
+ portfolio:[{k:'title',l:'Title',req:1},{k:'kind',l:'Type of business'},{k:'tag',l:'Label',t:'select',o:['Client','Concept']},{k:'url',l:'Link (https://…)'},{k:'art',l:'Card words (use | for a new line)'},{k:'bg',l:'Card colour',t:'color',d:'#111111'},{k:'fg',l:'Text colour',t:'color',d:'#f6ecd6'},{k:'published',l:'Show on site',t:'check',d:true}],
+ packages:[{k:'name',l:'Name',req:1},{k:'price',l:'Price (e.g. 400 ₾)',req:1},{k:'price_prefix',l:'Before price (e.g. from )'},{k:'price_suffix',l:'After price (e.g. /month)'},{k:'delivery',l:'Delivery time'},{k:'bar',l:'Time bar, 0–100',t:'number',d:50},{k:'blurb',l:'Short description',t:'textarea'},{k:'tag',l:'Tape label (optional)'},{k:'highlight',l:'Highlight in red',t:'check'},{k:'published',l:'Show on site',t:'check',d:true}],
+ clients:[{k:'name',l:'Name',req:1},{k:'business',l:'Business'},{k:'phone',l:'Phone'},{k:'email',l:'Email'},{k:'facebook',l:'Facebook'},{k:'notes',l:'Notes',t:'textarea'}],
+ orders:()=>[{k:'client_id',l:'Client',t:'select',req:1,o:S.clients.map(c=>[c.id,c.name+(c.business?' · '+c.business:'')])},{k:'title',l:'Project title'},{k:'package',l:'Package',t:'select',o:['',...S.packages.map(p=>p.name)]},{k:'price',l:'Price (₾)',t:'number',d:0},{k:'status',l:'Status',t:'select',o:ORDER_ST,d:'brief'},{k:'start_date',l:'Start',t:'date'},{k:'due_date',l:'Due',t:'date'},{k:'live_url',l:'Live link'},{k:'care_monthly',l:'Care plan ₾/month',t:'number',d:0},{k:'notes',l:'Notes',t:'textarea'}],
+ payments:[{k:'amount',l:'Amount (₾)',t:'number',req:1},{k:'paid_on',l:'Paid on',t:'date',d:()=>localISO(Date.now())},{k:'note',l:'Note'}]
+};
+const TITLE={portfolio:'portfolio item',packages:'package',clients:'client',orders:'order',payments:'payment'};
+
+function field(f,v){const id='f-'+f.k;const val=v??(typeof f.d==='function'?f.d():f.d)??'';
+ if(f.t==='textarea')return `<label>${esc(f.l)}<textarea id="${id}">${esc(val)}</textarea></label>`;
+ if(f.t==='check')return `<label class="ck"><input type="checkbox" id="${id}" ${val?'checked':''}>${esc(f.l)}</label>`;
+ if(f.t==='select')return `<label>${esc(f.l)}<select id="${id}" ${f.req?'required':''}>${f.o.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o||'(none)'];return `<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`}).join('')}</select></label>`;
+ const ty=f.t==='number'?'number" step="any':f.t||'text';
+ return `<label>${esc(f.l)}<input id="${id}" type="${ty}" value="${esc(val)}" ${f.req?'required':''}></label>`}
+
+function edit(table,row,opt={}){
+ const specs=typeof F[table]==='function'?F[table]():F[table];const isNew=!row||!row.id;const d=$('dlg');
+ d.innerHTML=`<form method="dialog"><h3>${isNew?'New':'Edit'} ${TITLE[table]}</h3>${specs.map(f=>field(f,row?row[f.k]:undefined)).join('')}<p class="err" id="f-err"></p><div class="row">${isNew?'':'<button type="button" class="r grow" id="f-del">Delete</button>'}<button type="button" id="f-cancel">Cancel</button><button class="p" id="f-save">Save</button></div></form>`;
+ d.showModal();
+ $('f-cancel').onclick=()=>d.close();
+ if(!isNew){let armed=false;$('f-del').onclick=async()=>{if(!armed){armed=true;$('f-del').textContent='Click again to delete';return}
+   const{error}=await db.from(table).delete().eq('id',row.id);if(error)return $('f-err').textContent=error.message;d.close();toast('Deleted');opt.after&&opt.after()}}
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();const o={...(opt.fixed||{})};
+  for(const f of specs){const el=$('f-'+f.k);let v=f.t==='check'?el.checked:el.value;
+   if(f.t==='number')v=v===''?0:+v;if(f.t==='date'&&v==='')v=null;if(f.req&&(v===''||v==null))return $('f-err').textContent=f.l+' is needed.';o[f.k]=v}
+  if(table==='packages')o.bar=Math.max(0,Math.min(100,o.bar|0));
+  if(table==='payments'&&!o.amount)return $('f-err').textContent='Amount is needed.';
+  if(isNew&&(table==='portfolio'||table==='packages'))o.sort=(Math.max(0,...S[table].map(r=>r.sort||0))+1);
+  $('f-save').disabled=true;
+  const q=isNew?db.from(table).insert(o).select().single():db.from(table).update(o).eq('id',row.id).select().single();
+  const{data,error}=await q;$('f-save').disabled=false;
+  if(error)return $('f-err').textContent=error.message;d.close();toast('Saved');opt.after&&opt.after(data)}}
+
+async function get(table,order='created_at',asc=false){const{data,error}=await db.from(table).select('*').order(order,{ascending:asc});if(error){toast(error.message);return[]}return data}
+
+// ───── Leads ─────
+async function leads(){S.leads=await get('leads');countNew();drawLeads()}
+function countNew(){const n=S.leads.filter(l=>l.status==='new').length;$('n-new').hidden=!n;$('n-new').textContent=n}
+function drawLeads(){
+ const q=S.q.toLowerCase();
+ const rows=S.leads.filter(l=>(S.leadFilter==='all'||l.status===S.leadFilter)&&(!q||[l.name,l.business,l.phone,l.message,l.package].join(' ').toLowerCase().includes(q)));
+ const cnt=s=>S.leads.filter(l=>s==='all'||l.status===s).length;
+ app.innerHTML=`<div class="bar"><h2>Leads</h2><div class="chips">${['new','contacted','won','lost','all'].map(s=>`<button class="s" data-f="${s}" aria-pressed="${S.leadFilter===s}">${s[0].toUpperCase()+s.slice(1)} ${cnt(s)}</button>`).join('')}</div><input id="lq" type="search" placeholder="Search leads" value="${esc(S.q)}" style="max-width:240px"></div>
+ <div class="list">${rows.length?rows.map(l=>`<div class="it" data-id="${l.id}"><div class="top"><b>${esc(l.name)}</b>${l.business?`<span>${esc(l.business)}</span>`:''}<span class="st ${esc(l.status)}">${esc(l.status)}</span><span class="mute">${when(l.created_at)}</span></div>
+  <div class="top">${l.phone?`<a href="tel:${esc(l.phone.replace(/[^\d+]/g,''))}">${esc(l.phone)}</a>`:''}${l.package?`<span>Package: <b>${esc(l.package)}</b></span>`:''}${l.utm_source||l.utm_campaign?`<span class="mute">From ${esc(l.utm_source)} ${esc(l.utm_campaign)}</span>`:''}</div>
+  ${l.message?`<p>${esc(l.message)}</p>`:''}
+  <label>Notes<textarea data-notes rows="2">${esc(l.notes)}</textarea></label>
+  <div class="acts"><select data-st aria-label="Status">${LEAD_ST.map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select><button class="s" data-client>Make client + order</button><button class="s r" data-del>Delete</button></div></div>`).join(''):`<div class="empty"><b>No leads here</b><span class="mute">${S.leads.length?'Try another filter.':'When someone sends the form on the studio page, they show up here.'}</span></div>`}</div>`;
+ app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.leadFilter=b.dataset.f;drawLeads()});
+ $('lq').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;drawLeads();$('lq').focus();$('lq').setSelectionRange(p,p)};
+ app.querySelectorAll('.it').forEach(el=>{const l=S.leads.find(x=>x.id===el.dataset.id);
+  el.querySelector('[data-st]').onchange=async e=>{const status=e.target.value;const{error}=await db.from('leads').update({status}).eq('id',l.id);if(error)return toast(error.message);l.status=status;countNew();toast('Status: '+status);drawLeads()};
+  el.querySelector('[data-notes]').onchange=async e=>{const{error}=await db.from('leads').update({notes:e.target.value}).eq('id',l.id);if(error)return toast(error.message);l.notes=e.target.value;toast('Notes saved')};
+  let armed=false;el.querySelector('[data-del]').onclick=async e=>{if(!armed){armed=true;e.target.textContent='Click again';return}const{error}=await db.from('leads').delete().eq('id',l.id);if(error)return toast(error.message);S.leads=S.leads.filter(x=>x!==l);countNew();drawLeads()};
+  el.querySelector('[data-client]').onclick=async()=>{
+   const{data:c,error}=await db.from('clients').insert({name:l.name,business:l.business,phone:l.phone,notes:l.message,lead_id:l.id}).select().single();if(error)return toast(error.message);
+   if(l.status==='new'||l.status==='contacted'){await db.from('leads').update({status:'won'}).eq('id',l.id);l.status='won'}
+   S.clients=await get('clients','name',true);S.packages=await get('packages','sort',true);
+   edit('orders',{client_id:c.id,package:l.package,title:l.business||l.name,status:'brief'},{after:()=>{location.hash='#orders'}});toast('Client added')}})}
+
+// ───── Orders ─────
+async function orders(){[S.clients,S.orders,S.payments,S.packages]=await Promise.all([get('clients','name',true),get('orders'),get('payments','paid_on'),get('packages','sort',true)]);drawOrders()}
+function drawOrders(){
+ const paid=o=>S.payments.filter(p=>p.order_id===o.id).reduce((a,p)=>a+(+p.amount),0);
+ const cl=id=>S.clients.find(c=>c.id===id)||{name:'(deleted)'};
+ const live=S.orders.filter(o=>o.status!=='cancelled');
+ const billed=live.reduce((a,o)=>a+(+o.price),0),got=live.reduce((a,o)=>a+paid(o),0);
+ const care=S.orders.filter(o=>o.status==='live').reduce((a,o)=>a+(+o.care_monthly),0);
+ const act=S.orders.filter(o=>ACTIVE.includes(o.status)).length;
+ app.innerHTML=`<div class="bar"><h2>Orders</h2><button class="s" id="nc">New client</button><button class="s p" id="no">New order</button></div>
+ <div class="kpis"><div class="kpi"><b>${act}</b><span>In progress</span></div><div class="kpi"><b class="money">${gel(billed)}</b><span>Billed</span></div><div class="kpi"><b class="money">${gel(got)}</b><span>Paid</span></div><div class="kpi hot"><b class="money">${gel(billed-got)}</b><span>Still owed</span></div><div class="kpi"><b class="money">${gel(care)}</b><span>Care plans / month</span></div></div>
+ <div class="list">${S.orders.length?S.orders.map(o=>{const p=paid(o),c=cl(o.client_id);return `<div class="it" data-id="${o.id}"><div class="top"><b>${esc(o.title||o.package||'Order')}</b><span>${esc(c.name)}${c.business?' · '+esc(c.business):''}</span><span class="st ${esc(o.status)}">${esc(o.status)}</span>${o.due_date?`<span class="mute">Due ${day(o.due_date)}</span>`:''}</div>
+  <div class="top money"><span>${esc(o.package)}</span><span>Price <b>${gel(o.price)}</b></span><span>Paid <b>${gel(p)}</b></span>${+o.price-p>0?`<span style="color:var(--red)">Owes <b>${gel(+o.price-p)}</b></span>`:''}${+o.care_monthly?`<span>Care ${gel(o.care_monthly)}/mo</span>`:''}${o.live_url?`<a href="${esc(/^https?:/i.test(o.live_url)?o.live_url:'https://'+o.live_url)}">${esc(o.live_url)}</a>`:''}</div>
+  ${c.phone?`<div class="mute">${esc(c.phone)}</div>`:''}
+  <div class="acts"><button class="s" data-e>Edit</button><button class="s" data-pay>Payments</button><button class="s" data-c>Client</button></div></div>`}).join(''):`<div class="empty"><b>No orders yet</b><span class="mute">Add a client, then an order. Or turn a lead into one from Leads.</span></div>`}</div>
+ ${S.clients.length?`<h3 style="margin-top:28px">Clients</h3><div class="list">${S.clients.map(c=>`<div class="it"><div class="top"><b>${esc(c.name)}</b><span>${esc(c.business)}</span><span class="mute">${esc(c.phone)} ${esc(c.email)}</span><button class="s" data-ec="${c.id}">Edit</button></div></div>`).join('')}</div>`:''}`;
+ $('nc').onclick=()=>edit('clients',null,{after:orders});
+ $('no').onclick=()=>S.clients.length?edit('orders',{status:'brief'},{after:orders}):(toast('Add a client first'),edit('clients',null,{after:orders}));
+ app.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>edit('clients',S.clients.find(c=>c.id===b.dataset.ec),{after:orders}));
+ app.querySelectorAll('.it[data-id]').forEach(el=>{const o=S.orders.find(x=>x.id===el.dataset.id);
+  el.querySelector('[data-e]').onclick=()=>edit('orders',o,{after:orders});
+  el.querySelector('[data-c]').onclick=()=>edit('clients',cl(o.client_id),{after:orders});
+  el.querySelector('[data-pay]').onclick=()=>pays(o)})}
+function pays(o){const d=$('dlg');const list=S.payments.filter(p=>p.order_id===o.id);const sum=list.reduce((a,p)=>a+(+p.amount),0);
+ d.innerHTML=`<form method="dialog"><h3>Payments</h3><p class="mute">${esc(o.title||o.package)}: price ${gel(o.price)}, paid ${gel(sum)}</p>${list.length?list.map(p=>`<div class="top" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b class="money">${gel(p.amount)}</b><span>${day(p.paid_on)}</span><span class="mute">${esc(p.note)}</span><button type="button" class="s" data-pe="${p.id}">Edit</button></div>`).join(''):'<p class="mute">No payments yet.</p>'}<div class="row"><button type="button" id="pc">Close</button><button type="button" class="p" id="pa">Add payment</button></div></form>`;
+ d.showModal();$('pc').onclick=()=>d.close();
+ const back=async()=>{S.payments=await get('payments','paid_on');drawOrders();pays(o)};
+ $('pa').onclick=()=>{d.close();edit('payments',null,{fixed:{order_id:o.id},after:back})};
+ d.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{d.close();edit('payments',list.find(p=>p.id===b.dataset.pe),{after:back})})}
+
+// ───── Portfolio & packages ─────
+async function content(t){S[t]=await get(t,'sort',true);drawContent(t)}
+function drawContent(t){const rows=S[t];
+ app.innerHTML=`<div class="bar"><h2>${t==='portfolio'?'Portfolio':'Packages'}</h2><span class="mute">Changes show on the studio page right away.</span><button class="s p" id="add">Add</button></div>
+ <div class="list">${rows.length?rows.map((r,i)=>`<div class="it ${r.published?'':'off'}" data-id="${r.id}"><div class="top">${t==='portfolio'?`<span class="sw" style="background:${/^#[0-9a-f]{3,8}$/i.test(r.bg)?r.bg:'#111'}"></span>`:''}<b>${esc(t==='portfolio'?r.title:r.name)}</b>
+ ${t==='portfolio'?`<span>${esc(r.kind)}</span><span class="st">${esc(r.tag)}</span>`:`<span class="money"><b>${esc(r.price_prefix)}${esc(r.price)}${esc(r.price_suffix)}</b></span><span>${esc(r.delivery)}</span>${r.highlight?'<span class="st new">highlight</span>':''}`}${r.published?'':'<span class="mute">hidden</span>'}</div>
+ <div class="acts"><button class="s" data-u ${i?'':'disabled'} aria-label="Move up">↑</button><button class="s" data-d ${i<rows.length-1?'':'disabled'} aria-label="Move down">↓</button><button class="s" data-v>${r.published?'Hide':'Show'}</button><button class="s" data-e>Edit</button></div></div>`).join(''):`<div class="empty"><b>Nothing here yet</b><span class="mute">The site shows its built-in ${t} until you add some.</span></div>`}</div>`;
+ $('add').onclick=()=>edit(t,null,{after:()=>content(t)});
+ app.querySelectorAll('.it').forEach(el=>{const r=rows.find(x=>x.id===el.dataset.id),i=rows.indexOf(r);
+  el.querySelector('[data-e]').onclick=()=>edit(t,r,{after:()=>content(t)});
+  el.querySelector('[data-v]').onclick=async()=>{const{error}=await db.from(t).update({published:!r.published}).eq('id',r.id);if(error)return toast(error.message);content(t)};
+  const swap=async j=>{const o=rows[j];const a=r.sort,b=o.sort===a?a+(j>i?1:-1):o.sort;
+   const r1=await db.from(t).update({sort:b}).eq('id',r.id),r2=await db.from(t).update({sort:a}).eq('id',o.id);if(r1.error||r2.error)toast((r1.error||r2.error).message);content(t)};
+  el.querySelector('[data-u]').onclick=()=>swap(i-1);el.querySelector('[data-d]').onclick=()=>swap(i+1)})}
+
+// ───── Stats ─────
+async function stats(){
+ app.innerHTML=`<div class="bar"><h2>Stats</h2></div><p class="mute">Loading visits…</p>`;
+ const since=new Date(Date.now()-S.range*864e5);since.setHours(0,0,0,0);
+ let ev=[];for(let from=0;from<50000;from+=1000){const{data,error}=await db.from('events').select('created_at,session,type,page,label,referrer,utm_source,utm_campaign,device').gte('created_at',since.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}ev=ev.concat(data);if(data.length<1000)break}
+ const{count:leadN}=await db.from('leads').select('id',{count:'exact',head:true}).gte('created_at',since.toISOString());
+ const views=ev.filter(e=>e.type==='view'),clicks=ev.filter(e=>e.type==='click');
+ const sess=new Set(views.map(e=>e.session)).size;
+ const tally=(arr,key)=>{const m=new Map();for(const e of arr){const k=key(e);if(k)m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]).slice(0,10)};
+ const host=r=>{try{return new URL(r).hostname.replace(/^www\./,'')}catch(e){return''}};
+ const src=tally(views,e=>e.utm_source?(e.utm_source+(e.utm_campaign?' · '+e.utm_campaign:'')):(host(e.referrer)||'Direct'));
+ const top=tally(clicks,e=>e.label);const pages=tally(views,e=>e.page.replace(/index\.html$/,'')||'/');
+ const mob=views.filter(e=>e.device==='mobile').length;
+ const days=[];for(let i=S.range-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push([localISO(d),0])}
+ const di=new Map(days.map((d,i)=>[d[0],i]));for(const v of views){const k=localISO(v.created_at);if(di.has(k))days[di.get(k)][1]++}
+ const mx=Math.max(1,...days.map(d=>d[1]));
+ const bars=(list,empty)=>list.length?list.map(([k,n])=>`<div class="hbar"><span title="${esc(k)}">${esc(k)}</span><i style="width:${Math.max(2,n/list[0][1]*100)}%"></i><b>${n}</b></div>`).join(''):`<p class="mute">${empty}</p>`;
+ app.innerHTML=`<div class="bar"><h2>Stats</h2><div class="chips">${[7,30,90].map(r=>`<button class="s" data-r="${r}" aria-pressed="${S.range===r}">${r} days</button>`).join('')}</div></div>
+ <div class="kpis"><div class="kpi"><b>${views.length}</b><span>Page views</span></div><div class="kpi"><b>${sess}</b><span>Visitors</span></div><div class="kpi"><b>${clicks.length}</b><span>Button clicks</span></div><div class="kpi hot"><b>${leadN||0}</b><span>Leads</span></div><div class="kpi"><b>${sess?((leadN||0)/sess*100).toFixed(1):'0'}%</b><span>Visitors who sent a lead</span></div><div class="kpi"><b>${views.length?Math.round(mob/views.length*100):0}%</b><span>On phones</span></div></div>
+ <div class="panel" style="margin-bottom:16px"><h3>Views per day</h3><div class="scroll"><div class="days" style="min-width:${S.range*8}px">${days.map(([d,n])=>`<div style="height:${n/mx*100}%" data-t="${day(d)}: ${n}"></div>`).join('')}</div></div><div class="mute" style="display:flex;justify-content:space-between"><span>${day(days[0][0])}</span><span>Today</span></div></div>
+ <div class="grid2"><div class="panel"><h3>Where visitors come from</h3>${bars(src,'No visits yet.')}</div><div class="panel"><h3>Most clicked</h3>${bars(top,'No clicks yet.')}</div><div class="panel"><h3>Pages</h3>${bars(pages,'No visits yet.')}</div></div>
+ <p class="mute" style="margin-top:16px">Tip: add <code>?utm_source=facebook&amp;utm_campaign=reel1</code> to the link in each Facebook ad to see which reel brings visitors.</p>`;
+ app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.range=+b.dataset.r;stats()})}
+
+// ───── Routing & auth ─────
+const views={leads,orders,portfolio:()=>content('portfolio'),packages:()=>content('packages'),stats};
+function route(){const v=(location.hash||'#leads').slice(1);const k=views[v]?v:'leads';
+ document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+k?'page':'false'));
+ app.innerHTML='<p class="mute">Loading…</p>';views[k]()}
+
+function login(msg){$('tabs').hidden=true;$('out').hidden=true;$('who').textContent='';
+ app.innerHTML=`<form class="gate" id="lf"><h1>Sign in</h1>${msg?`<p class="mute">${esc(msg)}</p>`:''}<label>Email<input id="le" type="email" autocomplete="username" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><p class="err" id="lerr" style="color:var(--red);margin:0"></p><button class="p">Sign in</button></form>`;
+ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const{error}=await db.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});if(error)$('lerr').textContent=error.message;else start()}}
+
+async function start(){
+ const{data:{session}}=await db.auth.getSession();if(!session)return login();
+ const u=session.user;const{data:me}=await db.from('admins').select('user_id').eq('user_id',u.id).maybeSingle();
+ $('who').textContent=u.email;$('out').hidden=false;
+ if(!me){$('tabs').hidden=true;app.innerHTML=`<div class="gate"><h1>Almost there</h1><p>This account is signed in but isn't an admin yet. In Supabase, open SQL Editor and run:</p><code>insert into public.admins (user_id) values ('${esc(u.id)}');</code><button class="p" id="rt">I ran it, try again</button></div>`;$('rt').onclick=start;return}
+ $('tabs').hidden=false;
+ db.from('leads').select('id',{count:'exact',head:true}).eq('status','new').then(({count})=>{$('n-new').hidden=!count;$('n-new').textContent=count||''});
+ route()}
+$('out').onclick=async()=>{await db.auth.signOut();login('Signed out.')};
+addEventListener('hashchange',()=>{if(!$('tabs').hidden)route()});
+start();
+}
+}
+</script>
+</body>
+</html>
