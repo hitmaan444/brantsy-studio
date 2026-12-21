@@ -218,10 +218,10 @@ const FB=(BR.cfg&&BR.cfg.facebook)||'https://www.facebook.com/search/top?q=Brant
 const GH='https://github.com/hitmaan444';
 // Concept demos: each preview opens its live demo site and shows a real screenshot of it
 const DEMO={
- Gym:{title:'Your Gym',url:'https://hitmaan444.github.io/gym-demo/',img:'img/demo-gym.jpg'},
- Barbershop:{title:'Your Barbershop',url:'https://hitmaan444.github.io/barbershop-demo/',img:'img/demo-barbershop.jpg'},
- Coffee:{title:'Your Café',url:'https://hitmaan444.github.io/cafe-demo/',img:'img/demo-cafe.jpg',pos:'30% 50%'},
- Dental:{title:'Your Clinic',url:'https://hitmaan444.github.io/dental-demo/',img:'img/demo-dental.jpg'}};
+ Gym:{title:'Your Gym',url:'https://hitmaan444.github.io/gym-demo/',img:'img/covers/gym.jpg'},
+ Barbershop:{title:'Your Barbershop',url:'https://hitmaan444.github.io/barbershop-demo/',img:'img/covers/barbershop.jpg'},
+ Coffee:{title:'Your Café',url:'https://hitmaan444.github.io/cafe-demo/',img:'img/covers/cafe.jpg',pos:'30% 50%'},
+ Dental:{title:'Your Clinic',url:'https://hitmaan444.github.io/dental-demo/',img:'img/covers/dental.jpg'}};
 const demo=w=>{const d=w.tag==='Concept'&&DEMO[w.kind];return d?Object.assign({},w,{title:d.title,url:d.url,img:w.img||d.img,pos:d.pos||'50% 50%'}):w};
 document.querySelectorAll('.fb').forEach(a=>{a.href=FB;if(!a.dataset.track)a.dataset.track='facebook:'+(a.closest('header')?'nav':'hero')});
 
