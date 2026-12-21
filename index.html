@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Website for BRANTSY Studio, a Tbilisi web studio that builds scroll-animated websites for local businesses. Red poster-style page with marker lettering, lightning bolts and tape labels; a phone mock-up scrolls as you scroll, a work gallery slides sideways, then packages with prices and delivery times and a Facebook contact. Like a creative agency or portfolio landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Archivo:wght@400;600;800&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Archivo:wght@400;600;800&family=Anton&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,800&family=Playfair+Display:ital,wght@1,700&family=Quicksand:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--red:light-dark(#d42a1c,#b8220f);--cream:#f6ecd6;--ink:#111;--blue:#8fd0ff;--mark:'Permanent Marker','Marker Felt',cursive;--tape:'Anton',Impact,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -48,7 +48,7 @@ a{color:inherit}
 <style>
 #hero{position:relative}
 #hero .st{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:4vw;padding-top:92px;padding-bottom:64px;overflow:hidden}
-.pin #hero{height:190vh}
+.pin #hero{height:260vh}
 .pin #hero .st{position:sticky;top:0;height:100vh;height:100svh;min-height:0;padding-bottom:24px}
 #hero h1{margin:0;font-size:clamp(48px,7.6vw,124px)}
 #hero h1 span{display:block}
@@ -57,16 +57,37 @@ a{color:inherit}
 #hero p{font-size:clamp(17px,1.5vw,20px);max-width:34ch;margin:22px 0 26px}
 .phone{justify-self:center;position:relative;width:min(290px,30vw,calc((100svh - 200px)/2.06));aspect-ratio:9/18.5;border:10px solid var(--ink);border-radius:42px;background:var(--ink);box-shadow:16px 16px 0 rgba(0,0,0,.28);transform:rotate(calc(6deg - var(--p,0)*9deg)) scale(calc(.96 + var(--p,0)*.06))}
 .phone .scr{position:absolute;inset:0;border-radius:32px;overflow:hidden;background:#1b120d;container-type:size}
-.feed{transform:translateY(calc(var(--p,0)*-200cqh))}
-.feed>div{height:75cqh;display:grid;place-items:center;text-align:center;padding:8cqw}
-.feed .f1{background:linear-gradient(#2b1a12,#5b3420);color:#f3d9b4}
-.feed .f1 i{font:400 15cqw/1 var(--mark);font-style:normal}
-.feed .f2{background:#f3d9b4;color:#2b1a12;font-weight:800;font-size:7.5cqw}
-.feed .f2 p{margin:6cqw 0 0}
-.feed .cup{width:40cqw;height:30cqw;margin:0 auto;background:#fff;border-radius:0 0 17cqw 17cqw;border:2cqw solid #2b1a12;position:relative;transform:rotate(calc(var(--p,0)*-30deg))}
-.feed .cup::after{content:"";position:absolute;right:-12cqw;top:4cqw;width:10cqw;height:13cqw;border:2cqw solid #2b1a12;border-left:0;border-radius:0 8cqw 8cqw 0}
-.feed .f3{background:#c8562d;color:#fff;font:400 11cqw/1.1 var(--mark)}
-.feed .f4{background:#2b1a12;color:#f3d9b4;font-weight:800;font-size:7cqw}
+.feed{transform:translateY(calc(var(--f,0)*-100cqh));will-change:transform}
+.feed>div{position:relative;height:100cqh;overflow:hidden;display:flex;flex-direction:column;padding:13cqw 7cqw 9cqw;background:center/cover no-repeat;background-image:var(--bg)}
+.feed>div::before{content:"";position:absolute;inset:0;background:var(--sh)}
+.feed>div>*{position:relative}
+.feed nav{order:-2;display:flex;align-items:center;justify-content:space-between;font-size:4.2cqw;font-weight:700;letter-spacing:.06em}
+.feed nav i{width:6cqw;height:3.6cqw;border-block:.7cqw solid currentColor;position:relative}
+.feed nav i::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:.7cqw solid currentColor;transform:translateY(-50%)}
+.feed h4{margin:auto 0 0;font-weight:400;line-height:.95}
+.feed p{margin:3cqw 0 5cqw;font-size:4.6cqw;line-height:1.3}
+.feed b{align-self:flex-start;padding:2.6cqw 5cqw;border-radius:99px;font-size:4cqw}
+.feed .c1{--bg:url(img/phone/cafe.jpg);--sh:linear-gradient(#f3ece4 0,#f3ece4e0 22%,transparent 46%,transparent 62%,#2a1a10e6 100%);color:#2b1a12}
+.feed .c1 h4{order:-1;margin:9cqw 0 0;font:800 15cqw/.92 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.feed .c1 p{margin-top:auto;color:#f3e3c8}
+.feed .c1 b{background:#f3e3c8;color:#2b1a12}
+.feed .c2{--bg:url(img/phone/gym.jpg);--sh:linear-gradient(#0009,transparent 30%,transparent 45%,#000d 85%);color:#fff}
+.feed .c2 h4{font:400 26cqw/.85 'Bebas Neue',Impact,sans-serif;letter-spacing:.01em}
+.feed .c2 h4 em{font-style:normal;color:#ff6a2b}
+.feed .c2 b{background:#ff6a2b;color:#111;font-family:'Bebas Neue',Impact,sans-serif;font-size:6cqw;letter-spacing:.06em;padding:1.6cqw 5cqw;border-radius:2cqw}
+.feed .c3{--bg:url(img/phone/barbershop.jpg);background-position:50% 30%;--sh:linear-gradient(#000a,transparent 28%,transparent 48%,#0b0704f2 82%);color:#e9cf98}
+.feed .c3 h4{font:italic 700 15cqw/.95 'Playfair Display',Georgia,serif}
+.feed .c3 h4 small{display:block;font:700 3.6cqw/1 Archivo,sans-serif;letter-spacing:.4em;margin-top:2cqw;color:#f3e7cf}
+.feed .c3 p{color:#f3e7cf}
+.feed .c3 b{border:.6cqw solid #e9cf98;color:#e9cf98;border-radius:0;letter-spacing:.2em;font-size:3.4cqw}
+.feed .c4{--bg:url(img/phone/dental.jpg);background-position:50% 0;--sh:linear-gradient(transparent 50%,#fffffff2 80%);color:#123a57}
+.feed .c4 nav{color:#123a57}
+.feed .c4 h4{font:700 13cqw/1 Quicksand,system-ui,sans-serif;letter-spacing:-.03em}
+.feed .c4 h4 em{font-style:normal;color:#e0332a}
+.feed .c4 b{background:#123a57;color:#fff;font-family:Quicksand,system-ui,sans-serif}
+.feed .c5{background:var(--red);color:var(--cream);justify-content:center;align-items:center;text-align:center;gap:4cqw}
+.feed .c5 h4{margin:0;font:400 16cqw/1 var(--mark);-webkit-text-stroke:.5cqw var(--ink);paint-order:stroke fill;text-shadow:1cqw 1.2cqw 0 var(--blue),1cqw 1.2cqw 0 var(--ink);transform:rotate(-4deg)}
+.feed .c5 b{background:var(--ink);color:var(--cream);box-shadow:1cqw 1cqw 0 var(--blue)}
 .phone small{position:absolute;bottom:-34px;left:-40px;right:-40px;text-align:center;font-size:13px;opacity:.9;white-space:nowrap}
 #hero .bolt.a{--w:clamp(56px,6vw,100px);left:46%;top:18%;transform:translateY(calc(var(--p,0)*-6vh)) rotate(calc(-14deg - var(--p,0)*30deg))}
 #hero .bolt.b{--w:clamp(40px,4.5vw,76px);right:3%;bottom:10%;transform:rotate(calc(20deg + var(--p,0)*50deg))}
@@ -81,14 +102,15 @@ a{color:inherit}
       <p>Scroll-animated websites for Tbilisi businesses. Live in days, not months.</p>
       <a class="btn fb" href="#">Get your site →</a>
     </div>
-    <div class="phone" aria-label="Phone showing a concept coffee website that scrolls as you scroll">
-      <div class="scr"><div class="feed">
-        <div class="f1"><i>Your<br>Café</i></div>
-        <div class="f2"><div><div class="cup"></div><p>Fresh roast, daily</p></div></div>
-        <div class="f3">Single origin.<br>Slow pour.</div>
-        <div class="f4">Order ahead →</div>
+    <div class="phone" aria-label="Phone scrolling through four concept websites for made-up brands: a coffee roaster, a gym, a barbershop and a dental clinic">
+      <div class="scr"><div class="feed" id="feed">
+        <div class="c1"><nav><span>COFFEE · ROASTERY</span><i></i></nav><h4>Ember<br>Roasters</h4><p>Fresh roast, poured slow. Order ahead, skip the line.</p><b>Order ahead →</b></div>
+        <div class="c2"><nav><span>FORGE</span><i></i></nav><h4>Forge<br><em>Gym</em></h4><p>Strength, boxing and open floor, 6am to midnight.</p><b>START FREE WEEK</b></div>
+        <div class="c3"><nav><span>H &amp; S</span><i></i></nav><h4>Harlow<br>&amp; Sons<small>BARBERS · EST. 2026</small></h4><p>Hot towel shave and a sharp cut.</p><b>BOOK A CHAIR</b></div>
+        <div class="c4"><nav><span>SMILE STUDIO</span><i></i></nav><h4>Smile<br><em>Studio</em></h4><p>Gentle dental care. First check-up free.</p><b>Book a visit</b></div>
+        <div class="c5"><h4>Yours<br>next?</h4><b>Get your site →</b></div>
       </div></div>
-      <small>Your Café: concept demo</small>
+      <small>Concept demos · made-up brands</small>
     </div>
   </div>
 </section>
@@ -280,15 +302,22 @@ const size=()=>{vh=innerHeight;lastW=innerWidth;
   const extra=Math.max(0,tr.scrollWidth-(rail.clientWidth-2*pad));
   ws.dataset.x=extra;ws.style.height=(vh+extra)+'px'};
 const clamp=x=>Math.min(1,Math.max(0,x));
+const feed=document.getElementById('feed'),hero=document.getElementById('hero'),NF=feed.children.length-1;let lastF=-1;
 const tick=()=>{
   for(const e of els){const r=e.getBoundingClientRect();let p;
     if(e.dataset.s==='pin')p=pin?-r.top/Math.max(1,r.height-vh):-r.top/Math.max(1,r.height*.75);
     else p=(vh-r.top)/(vh*.8);
     e.style.setProperty('--p',clamp(p).toFixed(4))}
+  if(pin){const n=(+hero.style.getPropertyValue('--p')||0)*NF,i=Math.min(NF-1,Math.floor(n)),t=clamp((n-i-.35)/.5),f=(i+t*t*(3-2*t)).toFixed(4);if(f!==lastF){lastF=f;feed.style.setProperty('--f',f)}}
   if(pin){const wp=+ws.style.getPropertyValue('--p')||0;tr.style.transform=`translateX(${(-wp*(+ws.dataset.x||0)).toFixed(1)}px)`}
   const m=root.scrollHeight-vh;root.style.setProperty('--g',m>0?clamp(scrollY/m).toFixed(4):0)};
 let q=0;const on=()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;tick()})}};
-const mode=()=>{pin=dmq.matches&&!rmq.matches;root.classList.toggle('pin',pin);size();tick()};
+// Phone screen: on computers the page scroll drives it (each site rests, then slides on);
+// on phones and tablets it plays through the sites by itself while the phone is in view.
+let fi=0,seen=true;
+setInterval(()=>{if(pin||rmq.matches||!seen||document.hidden)return;fi=(fi+1)%(NF+1);feed.style.setProperty('--f',fi)},2600);
+'IntersectionObserver' in window&&new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(feed.parentNode);
+const mode=()=>{pin=dmq.matches&&!rmq.matches;root.classList.toggle('pin',pin);feed.style.transition=pin?'':'transform .9s cubic-bezier(.7,0,.2,1)';lastF=-1;size();tick()};
 if(!rmq.matches){
   mode();addEventListener('scroll',on,{passive:true});
   // Ignore height-only resizes (the iPhone toolbar showing/hiding) so the page never jumps
