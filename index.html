@@ -168,22 +168,28 @@ a{color:inherit}
 </section>
 
 <style>
-#packages{background:var(--cream);color:var(--ink);padding-block:clamp(56px,9vw,120px);border-top:4px solid var(--ink)}
+#packages{background:var(--ink);color:var(--cream);padding-block:clamp(56px,9vw,120px);border-top:4px solid var(--ink)}
 #packages h2{margin:0 0 clamp(24px,4vw,48px);font-size:clamp(40px,6vw,84px);transform:rotate(-2deg);transform-origin:left}
-#pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(16px,2vw,24px);max-width:1240px}
-.pk{position:relative;border:4px solid var(--ink);border-radius:18px;padding:24px 22px;background:#fff;box-shadow:8px 8px 0 var(--ink);transform:translateY(calc((1 - var(--p,1))*28px))}
+#pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(18px,2vw,28px);max-width:1240px}
+/* each card its own BRANTSY colour: blue, red (most picked), cream, black */
+.pk{--bg:var(--blue);--fg:var(--ink);--bar:var(--ink);position:relative;border:4px solid var(--cream);border-radius:18px;padding:24px 22px;background:var(--bg);color:var(--fg);box-shadow:8px 8px 0 var(--blue);transform:translateY(calc((1 - var(--p,1))*28px))}
+.pk:nth-child(3){--bg:var(--cream);--fg:var(--ink);--bar:var(--red)}
+.pk:nth-child(4){--bg:#1c1c1c;--fg:var(--cream);--bar:var(--blue)}
+.pk:nth-child(1){box-shadow:8px 8px 0 var(--red)}
 .pin .pk{transform:translateY(calc((1 - var(--p,1))*30px*var(--i))) rotate(calc((1 - var(--p,1))*var(--r)))}
-.pk.hot{background:var(--red);color:var(--cream)}
-.pk h3{margin:6px 0 6px;font-size:clamp(26px,2.2vw,32px);transform:rotate(-2deg);transform-origin:left}
-.pk:not(.hot) h3{color:var(--red)}
-.pk .pr{font:400 clamp(30px,2.5vw,40px)/1.1 var(--tape);margin:10px 0 4px;white-space:nowrap}
-.pk .pr small{font:400 15px var(--mark);opacity:.8}
-.pk p{margin:0;font-size:15px}
-.pk .t{margin-top:18px;font-size:14px;font-weight:600}
-.pk .t i{display:block;height:10px;border-radius:6px;background:rgba(0,0,0,.12);margin-top:6px;overflow:hidden}
-.pk .t i::after{content:"";display:block;height:100%;width:var(--w);background:var(--ink)}
-.pk.hot .t i{background:rgba(0,0,0,.25)}
-.pk.hot .t i::after{background:var(--blue)}
+.pk.hot{--bg:var(--red);--fg:var(--cream);--bar:var(--blue)}
+/* package names: big marker letters with strong contrast on every card */
+.pk h3{margin:6px 0 8px;font-size:clamp(30px,2.6vw,38px);line-height:1;transform:rotate(-2deg);transform-origin:left}
+.pk:nth-child(1) h3,.pk:nth-child(3) h3{color:var(--ink);-webkit-text-stroke:0;text-shadow:.05em .06em 0 var(--cream)}
+.pk:nth-child(3) h3{text-shadow:.05em .06em 0 var(--blue)}
+.pk .pr{font:400 clamp(32px,2.6vw,42px)/1.1 var(--mark);margin:12px 0 6px;white-space:nowrap}
+/* small text in a clean, easy-to-read font */
+.pk .pr small,.pk p,.pk .t{font-family:Archivo,system-ui,sans-serif;letter-spacing:0}
+.pk .pr small{font-size:15px;font-weight:600;opacity:.85}
+.pk p{margin:0;font-size:16px;line-height:1.45;font-weight:600}
+.pk .t{margin-top:18px;font-size:15px;font-weight:800}
+.pk .t i{display:block;height:10px;border-radius:6px;background:color-mix(in srgb,var(--fg) 20%,transparent);margin-top:6px;overflow:hidden}
+.pk .t i::after{content:"";display:block;height:100%;width:var(--w);background:var(--bar)}
 .pk .tape{position:absolute;top:-14px;right:14px;font-size:15px}
 .pk.hot .tape{background:var(--blue);color:var(--ink)}
 </style>
