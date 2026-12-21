@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Archivo:wght@400;600;800&family=Anton&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,800&family=Playfair+Display:ital,wght@1,700&family=Quicksand:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--red:light-dark(#d42a1c,#b8220f);--cream:#f6ecd6;--ink:#111;--blue:#8fd0ff;--mark:'Permanent Marker','Marker Felt',cursive;--tape:'Anton',Impact,sans-serif}
+:root{color-scheme:light dark;--red:light-dark(#d42a1c,#b8220f);--cream:#f6ecd6;--ink:#111;--blue:#8fd0ff;--mark:'Permanent Marker','Marker Felt',cursive;--tape:'Permanent Marker','Marker Felt',cursive}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--red);color:var(--cream);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--red);color:var(--cream);font:17px/1.5 var(--mark);overflow-x:clip;font-synthesis:none;letter-spacing:.01em}
 a{color:inherit}
 .band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .mk{font-family:var(--mark);font-weight:400;color:var(--cream);-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;text-shadow:.06em .07em 0 var(--blue),.06em .07em 0 var(--ink);line-height:1.05}
@@ -57,7 +57,7 @@ a{color:inherit}
 #hero p{font-size:clamp(17px,1.5vw,20px);max-width:34ch;margin:22px 0 26px}
 .phone{justify-self:center;position:relative;width:min(290px,30vw,calc((100svh - 200px)/2.06));aspect-ratio:9/18.5;border:10px solid var(--ink);border-radius:42px;background:var(--ink);box-shadow:16px 16px 0 rgba(0,0,0,.28);transform:rotate(calc(6deg - var(--p,0)*9deg)) scale(calc(.96 + var(--p,0)*.06))}
 .phone .scr{position:absolute;inset:0;border-radius:32px;overflow:hidden;background:#1b120d;container-type:size}
-.feed{transform:translateY(calc(var(--f,0)*-100cqh));will-change:transform}
+.feed{transform:translateY(calc(var(--f,0)*-100cqh));will-change:transform;font-family:Archivo,system-ui,sans-serif;letter-spacing:0}
 .feed>div{position:relative;height:100cqh;overflow:hidden;display:flex;flex-direction:column;padding:13cqw 7cqw 9cqw;background:center/cover no-repeat;background-image:var(--bg)}
 .feed>div::before{content:"";position:absolute;inset:0;z-index:0;background:var(--sh)}
 .feed>div>*{position:relative;z-index:1}
@@ -77,7 +77,7 @@ a{color:inherit}
 .feed .c2 b{background:#ff6a2b;color:#111;font-family:'Bebas Neue',Impact,sans-serif;font-size:6cqw;letter-spacing:.06em;padding:1.6cqw 5cqw;border-radius:2cqw}
 .feed .c3{--bg:url(img/phone/barbershop.jpg);background-position:50% 30%;--sh:linear-gradient(#000a,transparent 28%,transparent 48%,#0b0704f2 82%);color:#e9cf98}
 .feed .c3 h4{font:italic 700 15cqw/.95 'Playfair Display',Georgia,serif}
-.feed .c3 .sub{display:block;font:700 3.4cqw/1.2 Archivo,sans-serif;letter-spacing:.35em;margin-top:3cqw;color:#f3e7cf}
+.feed .c3 .sub{display:block;font:700 3.4cqw/1.2 'Playfair Display',Georgia,serif;letter-spacing:.35em;margin-top:3cqw;color:#f3e7cf}
 .feed .c3 p{color:#f3e7cf}
 .feed .c3 b{border:.6cqw solid #e9cf98;color:#e9cf98;border-radius:0;letter-spacing:.2em;font-size:3.4cqw}
 .feed .c4{--bg:url(img/phone/dental.jpg);background-position:50% 0;--sh:linear-gradient(transparent 50%,#fffffff2 80%);color:#123a57}
@@ -87,7 +87,7 @@ a{color:inherit}
 .feed .c4 b{background:#123a57;color:#fff;font-family:Quicksand,system-ui,sans-serif}
 .feed .c5{background:var(--red);color:var(--cream);justify-content:center;align-items:center;text-align:center;gap:4cqw}
 .feed .c5 h4{margin:0;font:400 16cqw/1 var(--mark);-webkit-text-stroke:.5cqw var(--ink);paint-order:stroke fill;text-shadow:1cqw 1.2cqw 0 var(--blue),1cqw 1.2cqw 0 var(--ink);transform:rotate(-4deg)}
-.feed .c5 b{background:var(--ink);color:var(--cream);box-shadow:1cqw 1cqw 0 var(--blue)}
+.feed .c5 b{font-family:var(--mark);background:var(--ink);color:var(--cream);box-shadow:1cqw 1cqw 0 var(--blue)}
 .phone small{position:absolute;bottom:-34px;left:-40px;right:-40px;text-align:center;font-size:13px;opacity:.9;white-space:nowrap}
 #hero .bolt.a{--w:clamp(56px,6vw,100px);left:46%;top:18%;transform:translateY(calc(var(--p,0)*-6vh)) rotate(calc(-14deg - var(--p,0)*30deg))}
 #hero .bolt.b{--w:clamp(40px,4.5vw,76px);right:3%;bottom:10%;transform:rotate(calc(20deg + var(--p,0)*50deg))}
@@ -133,7 +133,7 @@ a{color:inherit}
 #work .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #work h2{margin:0 auto 0 0;font-size:clamp(40px,6vw,84px);transform:rotate(-2deg)}
 #work .nav{display:flex;gap:10px}
-#work .nav button{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:var(--cream);color:var(--ink);font:800 20px Archivo,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+#work .nav button{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:var(--cream);color:var(--ink);font:400 20px var(--mark);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
 #work .nav button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .rail{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(5vw,16px);scrollbar-width:none;padding-top:4px;padding-bottom:18px;-webkit-overflow-scrolling:touch}
 .rail::-webkit-scrollbar{display:none}
@@ -154,7 +154,7 @@ a{color:inherit}
 .card .go{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:99px;background:var(--ink);color:var(--cream);font-weight:800;font-size:14px;box-shadow:3px 3px 0 var(--blue)}
 .card:hover .go,.card:focus-visible .go{transform:translate(-1px,-1px)}
 .card .tx{padding:14px 18px 18px}
-.card b{display:block;font-size:19px}
+.card b{display:block;font-size:clamp(22px,2vw,26px);color:var(--red);transform:rotate(-2deg);transform-origin:left;margin:2px 0 4px}
 .card span.k{font-size:15px;opacity:.75}
 .card:hover,.card:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 #work .note{font-size:14px;opacity:.9;margin:0}
@@ -175,8 +175,9 @@ a{color:inherit}
 .pin .pk{transform:translateY(calc((1 - var(--p,1))*30px*var(--i))) rotate(calc((1 - var(--p,1))*var(--r)))}
 .pk.hot{background:var(--red);color:var(--cream)}
 .pk h3{margin:6px 0 6px;font-size:clamp(26px,2.2vw,32px);transform:rotate(-2deg);transform-origin:left}
+.pk:not(.hot) h3{color:var(--red)}
 .pk .pr{font:400 clamp(30px,2.5vw,40px)/1.1 var(--tape);margin:10px 0 4px;white-space:nowrap}
-.pk .pr small{font:600 15px Archivo,sans-serif;opacity:.8}
+.pk .pr small{font:400 15px var(--mark);opacity:.8}
 .pk p{margin:0;font-size:15px}
 .pk .t{margin-top:18px;font-size:14px;font-weight:600}
 .pk .t i{display:block;height:10px;border-radius:6px;background:rgba(0,0,0,.12);margin-top:6px;overflow:hidden}
@@ -200,7 +201,7 @@ a{color:inherit}
 #lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;max-width:680px;margin:0 auto;text-align:left;background:var(--cream);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:10px 10px 0 var(--ink);position:relative;z-index:1}
 #lead label{display:grid;gap:4px;font-weight:600;font-size:15px}
 #lead .w{grid-column:1/-1}
-#lead input,#lead select,#lead textarea{font:16px Archivo,sans-serif;min-height:46px;padding:10px 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+#lead input,#lead select,#lead textarea{font:16px var(--mark);min-height:46px;padding:10px 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);width:100%}
 #lead :is(input,select,textarea):focus-visible{outline:3px solid var(--blue);outline-offset:1px}
 #lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #lead .row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
@@ -264,7 +265,7 @@ let pk=[
 ];
 
 const drawWork=()=>{document.getElementById('track').innerHTML=work.map(demo).map(w=>{const cl=w.tag==='Client',im=/^[\w\/.-]+\.(jpe?g|png|webp)$/i.test(w.img||'')||/^https:\/\//i.test(w.img||'');
-  return `<a class="card" href="${esc(url(w.url))}" data-track="work:${esc(w.title)}">${im?`<div class="art shot" style="background:${col(w.bg,'#111111')} url('${esc(w.img)}') ${/^[\d.% ]+$/.test(w.pos||'')?w.pos:'50% 50%'}/cover no-repeat" role="img" aria-label="${esc(w.title)} website preview"></div>`:`<div class="art" style="background:${col(w.bg,'#111111')};color:${col(w.fg,'#f6ecd6')}">${String(w.art||w.title).split('|').map(esc).join('<br>')}</div>`}<span class="tape tg${cl?' cl':''}">${cl?'CLIENT':'CONCEPT'}</span><div class="tx"><b>${esc(w.title)}</b><span class="k">${esc(w.kind)}</span><br><span class="go">${esc(w.go||'Open site')} →</span></div></a>`}).join('')};
+  return `<a class="card" href="${esc(url(w.url))}" data-track="work:${esc(w.title)}">${im?`<div class="art shot" style="background:${col(w.bg,'#111111')} url('${esc(w.img)}') ${/^[\d.% ]+$/.test(w.pos||'')?w.pos:'50% 50%'}/cover no-repeat" role="img" aria-label="${esc(w.title)} website preview"></div>`:`<div class="art" style="background:${col(w.bg,'#111111')};color:${col(w.fg,'#f6ecd6')}">${String(w.art||w.title).split('|').map(esc).join('<br>')}</div>`}<span class="tape tg${cl?' cl':''}">${cl?'CLIENT':'CONCEPT'}</span><div class="tx"><b class="mk">${esc(w.title)}</b><span class="k">${esc(w.kind)}</span><br><span class="go">${esc(w.go||'Open site')} →</span></div></a>`}).join('')};
 const drawPk=()=>{document.getElementById('pk').innerHTML=pk.map((k,i)=>`<div class="pk${k.highlight?' hot':''}" style="--i:${i+1};--r:${i%2?2:-2}deg" data-track="package:${esc(k.name)}">${k.tag?`<span class="tape">${esc(k.tag)}</span>`:''}<h3 class="mk">${esc(k.name)}</h3><div class="pr">${k.price_prefix?`<small>${esc(k.price_prefix)}</small>`:''}${esc(k.price)}${k.price_suffix?`<small>${esc(k.price_suffix)}</small>`:''}</div><p>${esc(k.blurb)}</p><div class="t">${esc(k.delivery)}<i style="--w:${Math.max(0,Math.min(100,+k.bar||0))}%"></i></div></div>`).join('');
   document.getElementById('l-package').innerHTML='<option value="">Not sure yet</option>'+pk.map(k=>`<option>${esc(k.name)}</option>`).join('')};
 drawWork();drawPk();
