@@ -67,9 +67,9 @@ a{color:inherit}
 .feed h4{margin:auto 0 0;font-weight:400;line-height:.95}
 .feed p{margin:3cqw 0 5cqw;font-size:4.6cqw;line-height:1.3}
 .feed b{align-self:flex-start;padding:2.6cqw 5cqw;border-radius:99px;font-size:4cqw}
-.feed .c1{--bg:url(img/phone/cafe.jpg);--sh:linear-gradient(#f3ece4 0,#f3ece4e0 22%,transparent 46%,transparent 62%,#2a1a10e6 100%);color:#2b1a12}
-.feed .c1 h4{margin:9cqw 0 0;font:800 15cqw/.92 Fraunces,Georgia,serif;letter-spacing:-.02em}
-.feed .c1 p{margin:auto 0 5cqw;color:#f3e3c8}
+.feed .c1{--bg:url(img/phone/cafe.jpg);--sh:linear-gradient(#f3ece4d9,transparent 20%,transparent 42%,#2a1a10f0 80%);color:#f3e3c8}
+.feed .c1 nav{color:#2b1a12}
+.feed .c1 h4{font:800 15cqw/.92 Fraunces,Georgia,serif;letter-spacing:-.02em}
 .feed .c1 b{background:#f3e3c8;color:#2b1a12}
 .feed .c2{--bg:url(img/phone/gym.jpg);--sh:linear-gradient(#0009,transparent 30%,transparent 45%,#000d 85%);color:#fff}
 .feed .c2 h4{font:400 26cqw/.85 'Bebas Neue',Impact,sans-serif;letter-spacing:.01em}
@@ -139,19 +139,20 @@ a{color:inherit}
 .rail::-webkit-scrollbar{display:none}
 #track{display:flex;gap:clamp(14px,2vw,28px);width:max-content}
 .card{position:relative;flex:none;width:min(76vw,340px);scroll-snap-align:start;text-decoration:none;color:var(--ink);background:var(--cream);border:4px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:8px 8px 0 var(--ink)}
-.card .art{height:clamp(180px,48vw,240px);display:grid;place-items:center;font:400 clamp(30px,3.4vw,46px)/1 var(--mark);text-align:center;padding:16px;border-bottom:4px solid var(--ink)}
+.card .art{aspect-ratio:840/692;display:grid;place-items:center;font:400 clamp(30px,3.4vw,46px)/1 var(--mark);text-align:center;padding:16px;border-bottom:4px solid var(--ink)}
 .pin #work{padding-block:0}
 .pin #work .st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;justify-content:center;padding-top:76px;gap:clamp(18px,3vh,32px)}
 .pin #work .nav{display:none}
 .pin .rail{overflow:visible;scroll-snap-type:none;padding-bottom:12px}
 .pin #track{will-change:transform}
-.pin .card{width:clamp(300px,27vw,420px)}
-.pin .card .art{height:clamp(200px,32vh,330px)}
+.pin .card{width:clamp(240px,min(27vw,40vh),420px)}
 #work .sw{font-weight:700}
 .pin #work .sw{display:none}
 .card .tg{position:absolute;top:12px;left:12px;font-size:15px}
 .card .tg.cl{background:var(--blue);color:var(--ink)}
-.card .art.shot{font-size:0}
+.card .art.shot{font-size:0;background-size:cover!important}
+.card .go{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:99px;background:var(--ink);color:var(--cream);font-weight:800;font-size:14px;box-shadow:3px 3px 0 var(--blue)}
+.card:hover .go,.card:focus-visible .go{transform:translate(-1px,-1px)}
 .card .tx{padding:14px 18px 18px}
 .card b{display:block;font-size:19px}
 .card span.k{font-size:15px;opacity:.75}
@@ -238,13 +239,9 @@ footer{border-top:4px solid var(--ink);padding-block:26px;display:flex;flex-wrap
 const BR=window.BR||{ok:false,track(){},cfg:{}};
 const FB=(BR.cfg&&BR.cfg.facebook)||'https://www.facebook.com/search/top?q=Brantsy%20Studio';
 const GH='https://github.com/hitmaan444';
-// Concept demos: each preview opens its live demo site and shows a real screenshot of it
-const DEMO={
- Gym:{title:'Your Gym',url:'https://hitmaan444.github.io/gym-demo/',img:'img/covers/gym.jpg'},
- Barbershop:{title:'Your Barbershop',url:'https://hitmaan444.github.io/barbershop-demo/',img:'img/covers/barbershop.jpg'},
- Coffee:{title:'Your Café',url:'https://hitmaan444.github.io/cafe-demo/',img:'img/covers/cafe.jpg',pos:'30% 50%'},
- Dental:{title:'Your Clinic',url:'https://hitmaan444.github.io/dental-demo/',img:'img/covers/dental.jpg'}};
-const demo=w=>{const d=w.tag==='Concept'&&DEMO[w.kind];return d?Object.assign({},w,{title:d.title,url:d.url,img:w.img||d.img,pos:d.pos||'50% 50%'}):w};
+// Work boxes are set here: the client site first, then one box per Facebook ad campaign,
+// each with the same cover as its reel. (The portfolio table in /admin is not used for now.)
+const demo=w=>w;
 document.querySelectorAll('.fb').forEach(a=>{a.href=FB;if(!a.dataset.track)a.dataset.track='facebook:'+(a.closest('header')?'nav':'hero')});
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -253,12 +250,11 @@ const url=u=>/^https?:\/\//i.test(u||'')?u:'#';
 
 // Fallback content, used until the database answers (or when it isn't set up)
 let work=[
- {title:'iraklijaparize.com',kind:'Actor portfolio',tag:'Client',url:'https://iraklijaparize.com',bg:'#111111',fg:'#f6ecd6',art:'Actor|portfolio'},
- {title:'Metropol: Kavtaradze',kind:'Real-estate landing page',tag:'Client',url:'https://www.facebook.com/metropol.ge',bg:'#1d2a3a',fg:'#e8d9b8',art:'Metropol'},
- {title:'Your Gym',kind:'Gym',tag:'Concept',url:'https://hitmaan444.github.io/gym-demo/',bg:'#ff5a1f',fg:'#111111',art:'Your|Gym'},
- {title:'Your Barbershop',kind:'Barbershop',tag:'Concept',url:'https://hitmaan444.github.io/barbershop-demo/',bg:'#2f4a3a',fg:'#f3e7cf',art:'Your|Barbershop'},
- {title:'Your Café',kind:'Coffee',tag:'Concept',url:'https://hitmaan444.github.io/cafe-demo/',bg:'#5b3420',fg:'#f3d9b4',art:'Your|Café'},
- {title:'Your Clinic',kind:'Dental',tag:'Concept',url:'https://hitmaan444.github.io/dental-demo/',bg:'#bfe6ff',fg:'#0d3550',art:'Your|Clinic'}
+ {title:'iraklijaparidze.com',kind:'Actor portfolio',tag:'Client',url:'https://iraklijaparidze.com',bg:'#111111',fg:'#f6ecd6',art:'Actor|portfolio',go:'Visit site'},
+ {title:'Your Café',kind:'Coffee · ad campaign #02',tag:'Concept',url:'https://hitmaan444.github.io/cafe-demo/',img:'img/campaign/cafe.jpg',go:'Open demo'},
+ {title:'Your Gym',kind:'Gym · ad campaign #03',tag:'Concept',url:'https://hitmaan444.github.io/gym-demo/',img:'img/campaign/gym.jpg',go:'Open demo'},
+ {title:'Your Clinic',kind:'Dental · ad campaign #04',tag:'Concept',url:'https://hitmaan444.github.io/dental-demo/',img:'img/campaign/dental.jpg',go:'Open demo'},
+ {title:'All sites',kind:'Showcase · ad campaign #05',tag:'Concept',url:FB,img:'img/campaign/all.jpg',go:'Watch on Facebook'}
 ];
 let pk=[
  {name:'Start site',price:'400 ₾',price_prefix:'from ',price_suffix:'',delivery:'1–2 days',bar:12,blurb:'One page that moves. Perfect to get online fast.',tag:'',highlight:false},
@@ -268,7 +264,7 @@ let pk=[
 ];
 
 const drawWork=()=>{document.getElementById('track').innerHTML=work.map(demo).map(w=>{const cl=w.tag==='Client',im=/^[\w\/.-]+\.(jpe?g|png|webp)$/i.test(w.img||'')||/^https:\/\//i.test(w.img||'');
-  return `<a class="card" href="${esc(url(w.url))}" data-track="work:${esc(w.title)}">${im?`<div class="art shot" style="background:${col(w.bg,'#111111')} url('${esc(w.img)}') ${/^[\d.% ]+$/.test(w.pos||'')?w.pos:'50% 50%'}/cover no-repeat" role="img" aria-label="${esc(w.title)} website preview"></div>`:`<div class="art" style="background:${col(w.bg,'#111111')};color:${col(w.fg,'#f6ecd6')}">${String(w.art||w.title).split('|').map(esc).join('<br>')}</div>`}<span class="tape tg${cl?' cl':''}">${cl?'CLIENT':'CONCEPT'}</span><div class="tx"><b>${esc(w.title)}</b><span class="k">${esc(w.kind)}</span></div></a>`}).join('')};
+  return `<a class="card" href="${esc(url(w.url))}" data-track="work:${esc(w.title)}">${im?`<div class="art shot" style="background:${col(w.bg,'#111111')} url('${esc(w.img)}') ${/^[\d.% ]+$/.test(w.pos||'')?w.pos:'50% 50%'}/cover no-repeat" role="img" aria-label="${esc(w.title)} website preview"></div>`:`<div class="art" style="background:${col(w.bg,'#111111')};color:${col(w.fg,'#f6ecd6')}">${String(w.art||w.title).split('|').map(esc).join('<br>')}</div>`}<span class="tape tg${cl?' cl':''}">${cl?'CLIENT':'CONCEPT'}</span><div class="tx"><b>${esc(w.title)}</b><span class="k">${esc(w.kind)}</span><br><span class="go">${esc(w.go||'Open site')} →</span></div></a>`}).join('')};
 const drawPk=()=>{document.getElementById('pk').innerHTML=pk.map((k,i)=>`<div class="pk${k.highlight?' hot':''}" style="--i:${i+1};--r:${i%2?2:-2}deg" data-track="package:${esc(k.name)}">${k.tag?`<span class="tape">${esc(k.tag)}</span>`:''}<h3>${esc(k.name)}</h3><div class="pr">${k.price_prefix?`<small>${esc(k.price_prefix)}</small>`:''}${esc(k.price)}${k.price_suffix?`<small>${esc(k.price_suffix)}</small>`:''}</div><p>${esc(k.blurb)}</p><div class="t">${esc(k.delivery)}<i style="--w:${Math.max(0,Math.min(100,+k.bar||0))}%"></i></div></div>`).join('');
   document.getElementById('l-package').innerHTML='<option value="">Not sure yet</option>'+pk.map(k=>`<option>${esc(k.name)}</option>`).join('')};
 drawWork();drawPk();
@@ -333,10 +329,8 @@ rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();
 
 // Live content from the database (edit it in /admin)
 if(BR.ok){Promise.all([
-  BR.db.from('portfolio').select('*').eq('published',true).order('sort'),
   BR.db.from('packages').select('*').eq('published',true).order('sort')
- ]).then(([a,b])=>{
-  if(!a.error&&a.data&&a.data.length){work=a.data;drawWork()}
+ ]).then(([b])=>{
   if(!b.error&&b.data&&b.data.length){pk=b.data;drawPk()}
   if(!rmq.matches){size();tick()}
  }).catch(()=>{})}
