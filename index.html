@@ -173,7 +173,7 @@ a{color:inherit}
 #pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(18px,2vw,28px);max-width:1240px}
 /* each card its own BRANTSY colour: blue, red (most picked), cream, black */
 .pk{--bg:var(--blue);--fg:var(--ink);--bar:var(--ink);position:relative;border:4px solid var(--cream);border-radius:18px;padding:24px 22px;background:var(--bg);color:var(--fg);box-shadow:8px 8px 0 var(--blue);transform:translateY(calc((1 - var(--p,1))*28px))}
-.pk:nth-child(3){--bg:var(--cream);--fg:var(--ink);--bar:var(--red)}
+.pk:nth-child(3){--bg:var(--cream);--fg:var(--ink);--bar:var(--red);border-color:var(--blue)}
 .pk:nth-child(4){--bg:#1c1c1c;--fg:var(--cream);--bar:var(--blue)}
 .pk:nth-child(1){box-shadow:8px 8px 0 var(--red)}
 .pin .pk{transform:translateY(calc((1 - var(--p,1))*30px*var(--i))) rotate(calc((1 - var(--p,1))*var(--r)))}
@@ -182,7 +182,8 @@ a{color:inherit}
 .pk h3{margin:6px 0 8px;font-size:clamp(30px,2.6vw,38px);line-height:1;transform:rotate(-2deg);transform-origin:left}
 .pk:nth-child(1) h3,.pk:nth-child(3) h3{color:var(--ink);-webkit-text-stroke:0;text-shadow:.05em .06em 0 var(--cream)}
 .pk:nth-child(3) h3{text-shadow:.05em .06em 0 var(--blue)}
-.pk .pr{font:400 clamp(32px,2.6vw,42px)/1.1 var(--mark);margin:12px 0 6px;white-space:nowrap}
+.pk .pr{font:400 clamp(26px,2.05vw,40px)/1.15 var(--mark);margin:12px 0 6px}
+.pk .pr b{font-weight:400;white-space:nowrap}
 /* small text in a clean, easy-to-read font */
 .pk .pr small,.pk p,.pk .t{font-family:Archivo,system-ui,sans-serif;letter-spacing:0}
 .pk .pr small{font-size:15px;font-weight:600;opacity:.85}
@@ -272,7 +273,7 @@ let pk=[
 
 const drawWork=()=>{document.getElementById('track').innerHTML=work.map(demo).map(w=>{const cl=w.tag==='Client',im=/^[\w\/.-]+\.(jpe?g|png|webp)$/i.test(w.img||'')||/^https:\/\//i.test(w.img||'');
   return `<a class="card" href="${esc(url(w.url))}" data-track="work:${esc(w.title)}">${im?`<div class="art shot" style="background:${col(w.bg,'#111111')} url('${esc(w.img)}') ${/^[\d.% ]+$/.test(w.pos||'')?w.pos:'50% 50%'}/cover no-repeat" role="img" aria-label="${esc(w.title)} website preview"></div>`:`<div class="art" style="background:${col(w.bg,'#111111')};color:${col(w.fg,'#f6ecd6')}">${String(w.art||w.title).split('|').map(esc).join('<br>')}</div>`}<span class="tape tg${cl?' cl':''}">${cl?'CLIENT':'CONCEPT'}</span><div class="tx"><b class="mk">${esc(w.title)}</b><span class="k">${esc(w.kind)}</span><br><span class="go">${esc(w.go||'Open site')} →</span></div></a>`}).join('')};
-const drawPk=()=>{document.getElementById('pk').innerHTML=pk.map((k,i)=>`<div class="pk${k.highlight?' hot':''}" style="--i:${i+1};--r:${i%2?2:-2}deg" data-track="package:${esc(k.name)}">${k.tag?`<span class="tape">${esc(k.tag)}</span>`:''}<h3 class="mk">${esc(k.name)}</h3><div class="pr">${k.price_prefix?`<small>${esc(k.price_prefix)}</small>`:''}${esc(k.price)}${k.price_suffix?`<small>${esc(k.price_suffix)}</small>`:''}</div><p>${esc(k.blurb)}</p><div class="t">${esc(k.delivery)}<i style="--w:${Math.max(0,Math.min(100,+k.bar||0))}%"></i></div></div>`).join('');
+const drawPk=()=>{document.getElementById('pk').innerHTML=pk.map((k,i)=>`<div class="pk${k.highlight?' hot':''}" style="--i:${i+1};--r:${i%2?2:-2}deg" data-track="package:${esc(k.name)}">${k.tag?`<span class="tape">${esc(k.tag)}</span>`:''}<h3 class="mk">${esc(k.name)}</h3><div class="pr">${k.price_prefix?`<small>${esc(k.price_prefix)}</small>`:''}<b>${esc(k.price)}</b>${k.price_suffix?`<small>${esc(k.price_suffix)}</small>`:''}</div><p>${esc(k.blurb)}</p><div class="t">${esc(k.delivery)}<i style="--w:${Math.max(0,Math.min(100,+k.bar||0))}%"></i></div></div>`).join('');
   document.getElementById('l-package').innerHTML='<option value="">Not sure yet</option>'+pk.map(k=>`<option>${esc(k.name)}</option>`).join('')};
 drawWork();drawPk();
 
