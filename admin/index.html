@@ -361,6 +361,9 @@ const siteOf=p=>/^\/brantsy-studio(\/|$)/.test(p||'')?'studio':'main';
 const leadSite=l=>/studio\.brantsy\.com|\/brantsy-studio/.test(l.source||'')?'studio':'main';
 const codeOf=e=>e.country||TZC[e.tz]||'';
 const isContactTap=e=>/^(telegram|facebook|messenger):/.test(e.label||'')||/→ (t\.me|m\.me|(www\.|m\.|web\.)?facebook\.com)/.test(e.label||'');
+// Which one: Telegram (chat button, t.me links) or Facebook (Facebook buttons, Messenger, facebook.com links)
+const isTgTap=e=>/^telegram:/.test(e.label||'')||/→ t\.me/.test(e.label||'');
+const isFbTap=e=>isContactTap(e)&&!isTgTap(e);
 const isFbSource=s=>/^(Facebook|Instagram) /.test(s),isPaidSource=s=>/ \(paid\)/.test(s);
 const num=n=>(+n||0).toLocaleString('en-US');
 const pctOf=(n,d)=>d?Math.round(n/d*100):0;
@@ -378,10 +381,10 @@ function summarize(ev,leads,site){
  ev=ev.filter(e=>inSite(e)&&!debug.has(e.session));
  const V=new Map();
  for(const e of ev){let v=V.get(e.session);
-  if(!v){if(e.type!=='view')continue;v={first:e,site:siteOf(e.page),src:srcName(e,host),pages:[],clicks:0,contact:0,lead:false,time:new Map(),scroll:new Map(),last:e.created_at};V.set(e.session,v)}
+  if(!v){if(e.type!=='view')continue;v={first:e,site:siteOf(e.page),src:srcName(e,host),pages:[],clicks:0,contact:0,tg:0,fbt:0,lead:false,time:new Map(),scroll:new Map(),last:e.created_at};V.set(e.session,v)}
   v.last=e.created_at;const p=pageShort(e.page);
   if(e.type==='view'&&!v.pages.includes(p))v.pages.push(p);
-  if(e.type==='click'){v.clicks++;if(isContactTap(e))v.contact++}
+  if(e.type==='click'){v.clicks++;if(isContactTap(e)){v.contact++;if(isTgTap(e))v.tg++;else v.fbt++}}
   if(e.type==='lead')v.lead=true;
   if(e.type==='leave'){if(e.secs!=null)v.time.set(p,Math.max(v.time.get(p)||0,e.secs));if(e.scroll!=null)v.scroll.set(p,Math.max(v.scroll.get(p)||0,e.scroll))}}
  const vis=[...V.values()];
@@ -390,7 +393,7 @@ function summarize(ev,leads,site){
  const L=leads.filter(l=>site==='all'||leadSite(l)===site);
  return{ev,vis,views,clicks,leads:L,
   fb:vis.filter(v=>isFbSource(v.src)).length,paid:vis.filter(v=>isPaidSource(v.src)).length,
-  contact:clicks.filter(isContactTap).length}}
+  contact:clicks.filter(isContactTap).length,tg:clicks.filter(isTgTap).length,fbt:clicks.filter(isFbTap).length}}
 
 // A small up/down note against the period before
 function delta(now,before,r){if(!now&&!before)return '';const d=now-before;
@@ -467,7 +470,7 @@ async function stats(){
  for(const v of vis){const c=codeOf(v.first);if(c){byCode[c]=(byCode[c]||0)+1;if(!v.first.country)guessed++}else unknown++}
  const ctry=Object.entries(byCode).sort((a,b)=>b[1]-a[1]).map(([c,n])=>[flag(c)+cname(c),n]);
  // Funnel: how far visitors went
- const steps=[['Opened the site',nV],['Scrolled at least halfway down',vis.filter(v=>v.depth!=null&&v.depth>=50).length],['Tapped a link or button',vis.filter(v=>v.clicks).length],['Tapped Telegram or Facebook',vis.filter(v=>v.contact).length],['Sent the contact form',vis.filter(v=>v.lead).length]];
+ const steps=[['Opened the site',nV],['Scrolled at least halfway down',vis.filter(v=>v.depth!=null&&v.depth>=50).length],['Tapped a link or button',vis.filter(v=>v.clicks).length],['Tapped Telegram',vis.filter(v=>v.tg).length],['Tapped Facebook',vis.filter(v=>v.fbt).length],['Sent the contact form',vis.filter(v=>v.lead).length]];
  const funnel=`<ol class="fun">${steps.map(([t,n],i)=>`<li><span class="ft">${t}</span><span class="fb"><i style="width:${nV?Math.max(n?2:0,n/nV*100):0}%"></i></span><b>${num(n)}</b><small>${i?pctOf(n,nV)+'%':''}</small></li>`).join('')}</ol>`;
  const dev={mobile:0,tablet:0,desktop:0};for(const v of vis)if(dev[v.first.device]!=null)dev[v.first.device]++;
  const devT=dev.mobile+dev.tablet+dev.desktop;
@@ -487,15 +490,15 @@ async function stats(){
   <td data-l="Pages">${esc(v.pages.join(', '))}</td>
   <td data-l="Time">${v.secs!=null?dur(v.secs):'–'}</td>
   <td data-l="Scrolled">${v.depth!=null?v.depth+'%':'–'}</td>
-  <td data-l="Taps">${v.clicks}${v.contact?` <span class="sb hot">${v.contact} Telegram/Facebook</span>`:''}${v.lead?' <span class="sb hot">sent form</span>':''}</td></tr>`}).join('');
+  <td data-l="Taps">${v.clicks}${v.tg?` <span class="sb hot">${v.tg} Telegram</span>`:''}${v.fbt?` <span class="sb hot">${v.fbt} Facebook</span>`:''}${v.lead?' <span class="sb hot">sent form</span>':''}</td></tr>`}).join('');
 
  app.innerHTML=bar+`
- <p class="lead-in">${nV?`${r===1?'Today':'In the last '+r+' days'}, <b>${num(nV)} ${nV===1?'person':'people'}</b> visited ${esc(where)}. <b>${num(A.fb)}</b> came from Facebook or Instagram (<b>${num(A.paid)}</b> from paid ads), <b>${num(A.contact)}</b> tapped Telegram or Facebook, and <b>${num(A.leads.length)}</b> sent the contact form.`:`No visits to ${esc(where)} ${rangeName(r)} yet.`}</p>
+ <p class="lead-in">${nV?`${r===1?'Today':'In the last '+r+' days'}, <b>${num(nV)} ${nV===1?'person':'people'}</b> visited ${esc(where)}. <b>${num(A.fb)}</b> came from Facebook or Instagram (<b>${num(A.paid)}</b> from paid ads), <b>${num(A.contact)}</b> taps on Telegram or Facebook (<b>${num(A.tg)}</b> Telegram, <b>${num(A.fbt)}</b> Facebook), and <b>${num(A.leads.length)}</b> sent the contact form.`:`No visits to ${esc(where)} ${rangeName(r)} yet.`}</p>
  <div class="kpis">
   ${kpi(nV,P.vis.length,'Visitors','People who opened the site. One person in one browser tab counts once.')}
   ${kpi(A.views.length,P.views.length,'Pages opened','Every page load, so one visitor can open several.')}
   ${kpi(A.fb,P.fb,'From Facebook & Instagram',`Visitors from your posts, stories and paid ads there (<b>${num(A.paid)}</b> paid)${nV?`: <b>${pctOf(A.fb,nV)}%</b> of all visitors`:''}.`)}
-  ${kpi(A.contact,P.contact,'Telegram & Facebook taps','Taps on the Telegram chat button or a Facebook button.')}
+  ${kpi(A.contact,P.contact,'Telegram & Facebook taps',`Taps on the Telegram chat button (<b>${num(A.tg)}</b>) or a Facebook button (<b>${num(A.fbt)}</b>).`)}
   ${kpi(A.leads.length,P.leads.length,'Contact forms sent','Messages sent with the form. These are in the Leads tab.',1)}
  </div>
  <p class="facts">${[devT?`On a phone: <b>${pctOf(dev.mobile+dev.tablet,devT)}%</b>`:'',avgT!=null?`Average time on site: <b>${dur(avgT)}</b>`:'',avgS!=null?`Average scroll: <b>${Math.round(avgS)}%</b> of the page`:''].filter(Boolean).join('<span aria-hidden="true"> · </span>')}</p>

@@ -213,6 +213,7 @@
     if (v === 'no') { pending.length = 0; try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
     else { const q2 = pending.splice(0); for (const a of q2) track(a[0], a[1], a[2]); }
     const el = document.getElementById('br-privacy'); if (el) el.remove();
+    room();
     note('choice: ' + (v === 'yes' ? 'accepted' : 'declined'));
   }
   // Shown straight away on a first visit: a clear card with two equal buttons, Decline and Accept.
@@ -249,7 +250,15 @@
     el.querySelector('[data-c="yes"]').onclick = () => setConsent('yes');
     el.querySelector('[data-c="no"]').onclick = () => setConsent('no');
     document.body.appendChild(el);
+    room();
   }
+  // On phones the card spans the bottom of the screen: while it is open, leave that much room
+  // under the page, so the last lines can scroll up clear of it and nothing stays hidden.
+  function room() {
+    const el = document.getElementById('br-privacy');
+    document.body.style.paddingBottom = el && innerWidth < 700 ? (el.offsetHeight + 24) + 'px' : '';
+  }
+  addEventListener('resize', room);
   // Floating Telegram chat button (bottom right). Hidden while the cookie card is open.
   function chatBtn() {
     let ka = false; try { ka = (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka'; } catch (e) {}
@@ -260,6 +269,7 @@
         '#br-chat:hover,#br-chat:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #111;outline:none}#br-chat:focus-visible{outline:3px solid #f6ecd6;outline-offset:3px}' +
         '#br-chat svg{width:24px;height:24px;flex:none}#br-chat span{white-space:nowrap}' +
         'body:has(> #br-privacy) #br-chat{display:none}' +
+        '@media (min-width:700px){footer{padding-right:max(170px,calc(150px + env(safe-area-inset-right)))!important}}' +
         '@media (max-width:699px){#br-chat{padding:0;width:54px}#br-chat span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}footer{padding-right:max(84px,calc(70px + env(safe-area-inset-right)))!important}}';
       document.head.appendChild(st);
     }

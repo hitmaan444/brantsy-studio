@@ -96,7 +96,9 @@ a{color:inherit}
 #lang button{min-width:44px;min-height:36px;border:0;background:transparent;color:var(--ink);font:700 13px Archivo,'Noto Sans Georgian',sans-serif;cursor:pointer;padding:0 10px}
 #lang button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
 #lang button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
-@media(max-width:640px){#top nav{display:none}#lang{margin-left:auto}#top .btn{padding:0 12px}}
+#top>*{flex:none}
+#top .logo b,#top .logo .tape,#top nav a,#top .btn,#lang button{white-space:nowrap}
+@media(max-width:640px){#top nav{display:none}#lang{margin-left:auto}#top{gap:8px;padding-block:10px}#top .logo{gap:5px}#top .logo b{font-size:clamp(16px,5vw,22px)}#top .logo .tape{font-size:clamp(10px,2.9vw,13px)}#lang button{min-width:36px;min-height:34px;padding:0 7px;font-size:12px}#top .btn{min-height:40px;padding:0 11px;font-size:clamp(12px,3.6vw,15px)}}
 </style>
 <div id="bar"></div>
 <header id="top" class="band">
@@ -154,7 +156,7 @@ a{color:inherit}
 #hero .bolt.b{--w:clamp(40px,4.5vw,76px);right:3%;bottom:10%;transform:rotate(calc(20deg + var(--p,0)*50deg))}
 #hero .bolt.c{--w:clamp(36px,3.6vw,60px);left:3%;bottom:9%;transform:rotate(calc(-20deg - var(--p,0)*40deg))}
 #hero .bolt.e{--w:clamp(44px,4.6vw,80px);right:4%;top:16%;transform:translateY(calc(var(--p,0)*-5vh)) rotate(calc(22deg + var(--p,0)*20deg))}
-@media(max-width:899px){#hero .bolt.c{bottom:4%;left:5%}#hero .bolt.e{top:auto;bottom:32%;right:5%}#hero .st{grid-template-columns:1fr;align-content:start;gap:40px;padding-top:100px;padding-bottom:72px}#hero h1{font-size:clamp(46px,12.5vw,84px)}#hero p{margin:14px 0 20px}.phone{width:min(230px,58vw);border-width:8px;border-radius:34px}.phone .scr{border-radius:26px}#hero .bolt.a{left:auto;right:6%;top:13%}#hero .bolt.b{bottom:4%}}
+@media(max-width:899px){#hero .bolt.c{bottom:20%;left:4%}#hero .bolt.e{top:auto;bottom:32%;right:5%}#hero .st{grid-template-columns:1fr;align-content:start;gap:40px;padding-top:100px;padding-bottom:72px}#hero h1{font-size:clamp(46px,12.5vw,84px)}#hero p{margin:14px 0 20px}.phone{width:min(230px,58vw);border-width:8px;border-radius:34px}.phone .scr{border-radius:26px}#hero .bolt.a{left:auto;right:6%;top:13%}#hero .bolt.b{bottom:13%;right:4%}}
 </style>
 <section id="hero" data-s="pin">
   <div class="st band">
@@ -306,7 +308,7 @@ footer{border-top:4px solid var(--ink);padding-block:26px;display:flex;flex-wrap
 
 <script src="js/config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/site.js?v=11"></script>
+<script src="js/site.js?v=12"></script>
 <script>
 {
 const BR=window.BR||{ok:false,track(){},cfg:{}};
