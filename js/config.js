@@ -5,5 +5,6 @@
 window.BRANTSY_CONFIG = {
   supabaseUrl: 'https://burlkeilfcabyxidouom.supabase.co',
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ1cmxrZWlsZmNhYnl4aWRvdW9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MDQwODksImV4cCI6MjExMzM4MDA4OX0.EFKbxqsPzZgkn7s4eu8NrjQyxm-PToanS7dDccg26cw',
-  facebook: 'https://www.facebook.com/search/top?q=Brantsy%20Studio' // swap for your Page link
+  facebook: 'https://www.facebook.com/1531522076707051', // BRANTSY Studio Facebook Page
+  messenger: 'https://m.me/1531522076707051' // opens a Messenger chat with the Page
 };
