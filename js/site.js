@@ -1,4 +1,4 @@
-// Shared site helpers: Supabase client, visit tracking, lead sending, privacy note.
+// Shared site helpers: Supabase client, visit tracking, lead sending, cookie banner.
 // Works without Supabase too: then nothing is tracked and BR.ok is false.
 // Tracking is anonymous: a random id per browser tab (sessionStorage), no names, no IP address stored.
 (function () {
@@ -18,6 +18,9 @@
   const cut = (v, n) => String(v == null ? '' : v).slice(0, n);
   const q = new URLSearchParams(location.search);
   const debug = q.has('trk');
+  // Visitor's choice from the cookie banner: 'yes', 'no' or null (not answered yet). Shared by every page on this address.
+  let consent = ls.get('br_consent');
+  const allowed = () => consent !== 'no';
 
   // Where the visitor came from (Facebook ads add utm_* or fbclid to the link)
   let utm = {};
@@ -122,7 +125,7 @@
   }
 
   async function track(type, label, extra) {
-    if (!db) return;
+    if (!db || !allowed()) return;
     await ready;
     if (legacy && type === 'leave') return;
     let { error } = await db.from('events').insert(rowFor(type, label, extra));
@@ -144,7 +147,7 @@
   setInterval(() => { if (document.visibilityState === 'visible') sampleScroll(); }, 1000);
   function secondsSoFar() { return Math.round((shown + (since ? Date.now() - since : 0)) / 1000); }
   function sendLeave() {
-    if (!db || legacy) return;
+    if (!db || legacy || !allowed()) return;
     sampleScroll();
     const secs = Math.min(86400, secondsSoFar()), key = secs + ':' + maxScroll;
     if (!secs || key === lastSent) return;
@@ -185,26 +188,43 @@
     const el = t.closest('[data-track]');
     if (el) return track('click', el.dataset.track);
     const a = t.closest('a[href],button,[role="button"],summary');
-    if (!a || a.closest('#br-privacy')) return;
+    if (!a || a.closest('#br-privacy') || a.closest('[data-consent]')) return;
     const text = (a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
     let where = '';
     if (a.href) { try { const u = new URL(a.href, location.href); where = u.host === location.host ? u.pathname + u.hash : u.host + u.pathname; } catch (err) {} }
     track('click', (text || a.tagName.toLowerCase()) + (where ? ' → ' + where : ''));
   }, true);
 
-  // ── Short privacy note, shown until the visitor taps OK ──
-  function privacyNote() {
-    if (ls.get('br_privacy_ok') || document.getElementById('br-privacy')) return;
+  // ── Cookie banner: Accept or Decline. Decline stops all counting on this browser. ──
+  function setConsent(v) {
+    consent = v; ls.set('br_consent', v);
+    if (v === 'no') { try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
+    const el = document.getElementById('br-privacy'); if (el) el.remove();
+    note('choice: ' + (v === 'yes' ? 'accepted' : 'declined'));
+  }
+  function banner() {
+    if (document.getElementById('br-privacy')) return;
     const el = document.createElement('div');
     el.id = 'br-privacy';
-    el.setAttribute('role', 'note');
-    el.style.cssText = 'position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;gap:10px;align-items:center;width:max-content;max-width:min(520px,calc(100vw - 24px));background:#111;color:#f6ecd6;font:13px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;padding:9px 10px 9px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35)';
-    el.innerHTML = '<span>I count visits anonymously to make this site better. No names, no cookies. <a href="privacy.html" style="color:#9fd6ff">Privacy</a></span><button type="button" style="flex:none;font:inherit;font-weight:700;background:#f6ecd6;color:#111;border:0;border-radius:8px;padding:6px 12px;cursor:pointer">OK</button>';
-    el.querySelector('button').onclick = () => { ls.set('br_privacy_ok', '1'); el.remove(); };
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Cookies and visit stats');
+    el.style.cssText = 'position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%) rotate(-.6deg);z-index:9999;width:min(560px,calc(100vw - 20px));box-sizing:border-box;background:#111;color:#f6ecd6;font:13px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;text-align:left;padding:11px 12px 11px 14px;border:2px solid #f6ecd6;border-radius:14px;box-shadow:4px 4px 0 #8fd0ff,0 8px 24px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center';
+    const btn = 'flex:none;font:700 13px system-ui,-apple-system,sans-serif;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:36px';
+    el.innerHTML = '<span style="flex:1 1 260px"><b style="font-family:\'Permanent Marker\',\'Marker Felt\',cursive;font-weight:400;font-size:15px;letter-spacing:.02em">Cookies?</b> I\'d like to count your visit anonymously: pages, taps and device type. No names, no ads. <a href="privacy.html" style="color:#8fd0ff">Privacy</a></span>' +
+      '<span style="display:flex;gap:8px;margin-left:auto"><button type="button" data-c="no" style="' + btn + ';background:transparent;color:#f6ecd6;border:2px solid #f6ecd6">Decline</button><button type="button" data-c="yes" style="' + btn + ';background:#f6ecd6;color:#111;border:2px solid #f6ecd6">Accept</button></span>';
+    el.querySelector('[data-c="yes"]').onclick = () => setConsent('yes');
+    el.querySelector('[data-c="no"]').onclick = () => setConsent('no');
     document.body.appendChild(el);
   }
-  if (document.body) privacyNote(); else addEventListener('DOMContentLoaded', privacyNote);
+  function startBanner() { if (consent !== 'yes' && consent !== 'no') banner(); }
+  // Any element with data-consent (the footer "Cookie settings" link) opens the banner again
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest && e.target.closest('[data-consent]');
+    if (t) { e.preventDefault(); e.stopPropagation(); banner(); }
+  }, true);
+  if (document.body) startBanner(); else addEventListener('DOMContentLoaded', startBanner);
 
-  window.BR = { ok: !!db, db, track, sendLead, cfg: C };
+  window.BR = { ok: !!db, db, track, sendLead, cfg: C, consent: () => consent, setConsent, banner };
+  if (debug) note('choice so far: ' + (consent === 'yes' ? 'accepted' : consent === 'no' ? 'declined, nothing is sent' : 'not answered yet'));
   track('view', debug ? 'debug check' : document.title);
 })();
