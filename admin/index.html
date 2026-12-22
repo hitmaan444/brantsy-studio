@@ -261,7 +261,7 @@ function clickName(e){
   if(k==='hub')return 'Opened the '+v+' box'+where;
   if(k==='work')return 'Opened “'+v+'” in Sites we made'+where;
   if(k==='package')return 'Tapped the “'+v+'” package'+where;
-  if(k==='facebook')return 'Facebook button'+(v==='contact'?' in the Contact section':' ('+v+')')+where;
+  if(k==='facebook')return 'Facebook button '+({contact:'in the Contact section',hero:'at the top of the page',nav:'in the top menu'}[v]||'('+v+')')+where;
   return v+' ('+k+')'+where}
  const m=L.match(/^(.*?)(?: → (.*))?$/);const text=(m[1]||'').trim(),to=m[2]||'';
  let dest='';
