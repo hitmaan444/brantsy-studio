@@ -198,3 +198,5 @@ grant execute on function public.is_admin() to anon, authenticated;
 
 -- Note: the site inserts leads/events without reading them back ("returning=minimal"),
 -- so anonymous visitors never get read access to anything private.
+
+-- Visitor details (browser, device, country, scroll depth, time on page): run supabase/analytics.sql after this file.

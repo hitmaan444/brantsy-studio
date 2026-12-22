@@ -1,5 +1,6 @@
-// Shared site helpers: Supabase client, visit tracking, lead sending.
+// Shared site helpers: Supabase client, visit tracking, lead sending, privacy note.
 // Works without Supabase too: then nothing is tracked and BR.ok is false.
+// Tracking is anonymous: a random id per browser tab (sessionStorage), no names, no IP address stored.
 (function () {
   const C = window.BRANTSY_CONFIG || {};
   const ok = !!(C.supabaseUrl && C.supabaseAnonKey && window.supabase);
@@ -10,31 +11,159 @@
     get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   };
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const cut = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const q = new URLSearchParams(location.search);
+  const debug = q.has('trk');
 
   // Where the visitor came from (Facebook ads add utm_* or fbclid to the link)
-  const q = new URLSearchParams(location.search);
   let utm = {};
   try { utm = JSON.parse(ss.get('br_utm') || '{}') || {}; } catch (e) { utm = {}; }
   if (q.get('utm_source') || q.get('utm_campaign') || q.get('fbclid')) {
     utm = {
-      s: (q.get('utm_source') || (q.get('fbclid') ? 'facebook' : '')).slice(0, 100),
-      c: (q.get('utm_campaign') || '').slice(0, 100)
+      s: cut(q.get('utm_source') || (q.get('fbclid') ? 'facebook' : ''), 100),
+      c: cut(q.get('utm_campaign'), 100),
+      m: cut(q.get('utm_medium'), 100),
+      t: cut(q.get('utm_content'), 100)
     };
     ss.set('br_utm', JSON.stringify(utm));
   }
 
   let sid = ss.get('br_sid');
-  if (!sid) { sid = Math.random().toString(36).slice(2, 12); ss.set('br_sid', sid); }
-  const device = matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop';
-  const ref = (document.referrer || '').slice(0, 300);
+  if (!sid) { sid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4); ss.set('br_sid', sid); }
+  const ref = cut(document.referrer, 300);
 
-  function track(type, label) {
-    if (!db) return;
-    db.from('events').insert({
-      session: sid, type, page: location.pathname.slice(0, 200), label: String(label || '').slice(0, 120),
-      referrer: ref, utm_source: utm.s || '', utm_campaign: utm.c || '', device
-    }).then(() => {}, () => {});
+  // ── Device details, read once from the browser (no network calls) ──
+  const ua = navigator.userAgent || '';
+  const touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // iPad asking for the desktop site
+  const ver = re => { const m = ua.match(re); return m ? m[1] : ''; };
+  function browserName() {
+    const list = [
+      [/FBAN|FBAV|FB_IAB/, 'Facebook app'], [/Instagram/, 'Instagram app'], [/BytedanceWebview|musical_ly|TikTok/, 'TikTok app'],
+      [/Messenger|FBMS/, 'Messenger app'], [/Telegram/, 'Telegram app'], [/WhatsApp/, 'WhatsApp app'], [/\bLine\//, 'LINE app'],
+      [/EdgA?\/(\d+)|EdgiOS\/(\d+)|Edg\/(\d+)/, 'Edge'], [/OPR\/(\d+)|OPiOS\/(\d+)/, 'Opera'], [/SamsungBrowser\/(\d+)/, 'Samsung Internet'],
+      [/YaBrowser\/(\d+)/, 'Yandex'], [/CriOS\/(\d+)/, 'Chrome'], [/FxiOS\/(\d+)/, 'Firefox'], [/Firefox\/(\d+)/, 'Firefox'],
+      [/Chrome\/(\d+)/, 'Chrome'], [/Version\/(\d+)[.\d]* .*Safari/, 'Safari']
+    ];
+    for (const [re, name] of list) {
+      const m = ua.match(re);
+      if (m) { const v = m.slice(1).find(Boolean); return v ? name + ' ' + v : name; }
+    }
+    return /Safari/.test(ua) ? 'Safari' : 'Other';
   }
+  function osName() {
+    if (/iPhone|iPod/.test(ua)) return ('iOS ' + ver(/OS (\d+[_\d]*)/).replace(/_/g, '.')).trim();
+    if (touchMac) return 'iPadOS';
+    if (/iPad/.test(ua)) return ('iPadOS ' + ver(/OS (\d+[_\d]*)/).replace(/_/g, '.')).trim();
+    if (/Android/.test(ua)) return ('Android ' + ver(/Android ([\d.]+)/)).trim();
+    if (/Windows NT 10/.test(ua)) return 'Windows 10/11';
+    if (/Windows/.test(ua)) return 'Windows';
+    if (/CrOS/.test(ua)) return 'ChromeOS';
+    if (/Mac OS X/.test(ua)) return 'macOS';
+    if (/Linux/.test(ua)) return 'Linux';
+    return 'Other';
+  }
+  const tablet = /iPad/.test(ua) || touchMac || (/Android/.test(ua) && !/Mobile/.test(ua));
+  const phone = !tablet && (/Mobi|iPhone|iPod|Android/.test(ua) || matchMedia('(max-width: 760px) and (pointer: coarse)').matches);
+  function modelName() {
+    if (/iPhone/.test(ua)) return 'iPhone';
+    if (/iPad/.test(ua) || touchMac) return 'iPad';
+    if (/Android/.test(ua)) {
+      const m = ua.match(/Android [\d.]+; (?:[a-z]{2}[-_][A-Za-z]{2}; )?([^;)]+?)(?: Build\/|\))/);
+      const name = m ? m[1].trim() : '';
+      return name && name !== 'K' ? name : (tablet ? 'Android tablet' : 'Android phone');
+    }
+    if (/Macintosh/.test(ua)) return 'Mac';
+    if (/Windows/.test(ua)) return 'Windows PC';
+    if (/CrOS/.test(ua)) return 'Chromebook';
+    return phone ? 'Phone' : 'Computer';
+  }
+  let tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const D = {
+    browser: cut(browserName(), 60), os: cut(osName(), 60), model: cut(modelName(), 80),
+    device: tablet ? 'tablet' : phone ? 'mobile' : 'desktop',
+    screen: cut(`${screen.width}x${screen.height}@${Math.round((devicePixelRatio || 1) * 100) / 100}`, 40),
+    viewport: cut(`${innerWidth}x${innerHeight}`, 20),
+    lang: cut(navigator.language || '', 40), tz: cut(tz, 60)
+  };
+  // Chrome on Android hides the phone model in the user agent; ask the browser for it (no network)
+  const ready = (async () => {
+    try {
+      const ch = navigator.userAgentData;
+      if (!ch || !ch.getHighEntropyValues) return;
+      const h = await Promise.race([ch.getHighEntropyValues(['model', 'platformVersion']), new Promise(r => setTimeout(() => r(null), 400))]);
+      if (!h) return;
+      if (h.model) D.model = cut(h.model, 80);
+      if (/Windows/.test(D.os) && h.platformVersion) D.os = parseInt(h.platformVersion, 10) >= 13 ? 'Windows 11' : 'Windows 10';
+    } catch (e) {}
+  })();
+
+  // Before the database has the new columns, fall back to the old, smaller row
+  let legacy = false;
+  const oldDevice = matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop';
+  const isColumnError = e => e && (e.code === 'PGRST204' || e.code === '42703' || e.code === '23514' || /column|violates check/i.test(e.message || ''));
+  function rowFor(type, label, extra) {
+    const base = {
+      session: sid, type, page: cut(location.pathname, 200), label: cut(label, 120),
+      referrer: ref, utm_source: utm.s || '', utm_campaign: utm.c || ''
+    };
+    if (legacy) return Object.assign(base, { device: oldDevice });
+    return Object.assign(base, D, { utm_medium: utm.m || '', utm_content: utm.t || '' }, extra || {});
+  }
+  function note(msg) {
+    if (!debug) return;
+    let el = document.getElementById('br-trk');
+    if (!el) { el = document.createElement('div'); el.id = 'br-trk'; el.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99999;background:#111;color:#0f0;font:12px/1.4 monospace;padding:6px 8px;max-width:90vw;white-space:pre-wrap'; document.body.appendChild(el); }
+    el.textContent += msg + '\n';
+  }
+
+  async function track(type, label, extra) {
+    if (!db) return;
+    await ready;
+    if (legacy && type === 'leave') return;
+    let { error } = await db.from('events').insert(rowFor(type, label, extra));
+    if (error && !legacy && isColumnError(error)) {
+      legacy = true;
+      if (type === 'leave') { note('leave: skipped (database not updated yet)'); return; }
+      ({ error } = await db.from('events').insert(rowFor(type, label, extra)));
+    }
+    note(type + ': ' + (error ? 'error ' + (error.code || '') + ' ' + error.message : 'saved' + (legacy ? ' (old columns only)' : ' (all details)')));
+  }
+
+  // ── Time on page and scroll depth, sampled once a second (light on iPhone) ──
+  let maxScroll = 0, shown = 0, since = document.visibilityState === 'visible' ? Date.now() : 0, lastSent = '';
+  function sampleScroll() {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    const p = h > 0 ? Math.round(Math.min(1, scrollY / h) * 100) : 100;
+    if (p > maxScroll) maxScroll = p;
+  }
+  setInterval(() => { if (document.visibilityState === 'visible') sampleScroll(); }, 1000);
+  function secondsSoFar() { return Math.round((shown + (since ? Date.now() - since : 0)) / 1000); }
+  function sendLeave() {
+    if (!db || legacy) return;
+    sampleScroll();
+    const secs = Math.min(86400, secondsSoFar()), key = secs + ':' + maxScroll;
+    if (!secs || key === lastSent) return;
+    lastSent = key;
+    const row = rowFor('leave', document.title, { scroll: maxScroll, secs });
+    // keepalive lets the request finish while the tab closes
+    try {
+      fetch(C.supabaseUrl + '/rest/v1/events', {
+        method: 'POST', keepalive: true,
+        headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(row)
+      }).then(r => note('leave: ' + (r.ok ? 'saved' : 'error ' + r.status)), () => {});
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { if (since) { shown += Date.now() - since; since = 0; } sendLeave(); }
+    else since = Date.now();
+  });
+  addEventListener('pagehide', sendLeave);
 
   async function sendLead(f) {
     if (!db) throw new Error('offline');
@@ -49,12 +178,33 @@
     track('lead', row.package || 'form');
   }
 
-  // Any element with data-track="label" is counted when clicked
+  // Clicks: elements with data-track="label" use that label; other links and buttons get one from their text
   document.addEventListener('click', e => {
-    const el = e.target.closest && e.target.closest('[data-track]');
-    if (el) track('click', el.dataset.track);
+    const t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    const el = t.closest('[data-track]');
+    if (el) return track('click', el.dataset.track);
+    const a = t.closest('a[href],button,[role="button"],summary');
+    if (!a || a.closest('#br-privacy')) return;
+    const text = (a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
+    let where = '';
+    if (a.href) { try { const u = new URL(a.href, location.href); where = u.host === location.host ? u.pathname + u.hash : u.host + u.pathname; } catch (err) {} }
+    track('click', (text || a.tagName.toLowerCase()) + (where ? ' → ' + where : ''));
   }, true);
 
+  // ── Short privacy note, shown until the visitor taps OK ──
+  function privacyNote() {
+    if (ls.get('br_privacy_ok') || document.getElementById('br-privacy')) return;
+    const el = document.createElement('div');
+    el.id = 'br-privacy';
+    el.setAttribute('role', 'note');
+    el.style.cssText = 'position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;gap:10px;align-items:center;width:max-content;max-width:min(520px,calc(100vw - 24px));background:#111;color:#f6ecd6;font:13px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;padding:9px 10px 9px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35)';
+    el.innerHTML = '<span>I count visits anonymously to make this site better. No names, no cookies. <a href="privacy.html" style="color:#9fd6ff">Privacy</a></span><button type="button" style="flex:none;font:inherit;font-weight:700;background:#f6ecd6;color:#111;border:0;border-radius:8px;padding:6px 12px;cursor:pointer">OK</button>';
+    el.querySelector('button').onclick = () => { ls.set('br_privacy_ok', '1'); el.remove(); };
+    document.body.appendChild(el);
+  }
+  if (document.body) privacyNote(); else addEventListener('DOMContentLoaded', privacyNote);
+
   window.BR = { ok: !!db, db, track, sendLead, cfg: C };
-  track('view', document.title);
+  track('view', debug ? 'debug check' : document.title);
 })();

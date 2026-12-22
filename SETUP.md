@@ -43,6 +43,10 @@ Every new lead now arrives as a Telegram message. Secrets stay in Supabase Vault
 3. Supabase → **Database → Webhooks → Create**: table `leads`, event *Insert*, type *Supabase Edge Functions*, function `notify-lead`, add HTTP header `x-webhook-secret` = the same WEBHOOK_SECRET.
    Until you verify your own domain in Resend, emails come from `onboarding@resend.dev` and only reach the address you signed up with.
 
+## Visitor details
+Run `supabase/analytics.sql` once in SQL Editor (after `schema.sql`). It adds browser, system, device model, screen, language, time zone, country, scroll depth and time on page to `events`. Country comes from the request's country header; no IP address is stored. Until it is run, the sites keep saving visits with the old, smaller set of details.
+Open any page with `?trk` added to the address to see on screen whether each visit was saved.
+
 ## Facebook ads tracking
 Add this to the end of each ad's link: `?utm_source=facebook&utm_campaign=reel1` (change `reel1` per ad).
 Stats → *Where visitors come from* then shows which ad brings people.

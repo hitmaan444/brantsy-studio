@@ -87,6 +87,7 @@ main{padding-block:22px 60px;max-width:1240px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .panel{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:14px 16px}
 .panel h3{margin:0 0 8px;font-size:18px}
+.vt{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}.vt th,.vt td{text-align:left;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 20%,transparent);white-space:nowrap;vertical-align:top}.vt th{font-size:13px;color:var(--mute);font-weight:600}.vt td:nth-child(7){white-space:normal;min-width:140px}
 .money{font-variant-numeric:tabular-nums}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#f6ecd6;padding:10px 18px;border-radius:999px;font-weight:600;z-index:20}
 dialog{border:3px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:0;width:min(560px,94vw);max-height:90vh}
@@ -234,27 +235,58 @@ function drawContent(t){const rows=S[t];
   el.querySelector('[data-u]').onclick=()=>swap(i-1);el.querySelector('[data-d]').onclick=()=>swap(i+1)})}
 
 // ───── Stats ─────
+// Country from time zone, for visits where the database had no country header
+const TZC={'Asia/Tbilisi':'GE','Asia/Dubai':'AE','Asia/Muscat':'OM','Asia/Qatar':'QA','Asia/Riyadh':'SA','Asia/Bahrain':'BH','Asia/Kuwait':'KW','Europe/London':'GB','Europe/Dublin':'IE','Europe/Paris':'FR','Europe/Berlin':'DE','Europe/Madrid':'ES','Europe/Rome':'IT','Europe/Amsterdam':'NL','Europe/Brussels':'BE','Europe/Zurich':'CH','Europe/Vienna':'AT','Europe/Warsaw':'PL','Europe/Prague':'CZ','Europe/Stockholm':'SE','Europe/Oslo':'NO','Europe/Copenhagen':'DK','Europe/Helsinki':'FI','Europe/Lisbon':'PT','Europe/Athens':'GR','Europe/Istanbul':'TR','Europe/Kyiv':'UA','Europe/Kiev':'UA','Europe/Moscow':'RU','Europe/Minsk':'BY','Europe/Bucharest':'RO','Europe/Sofia':'BG','Europe/Budapest':'HU','Asia/Yerevan':'AM','Asia/Baku':'AZ','Asia/Tehran':'IR','Asia/Jerusalem':'IL','Asia/Kolkata':'IN','Asia/Karachi':'PK','Asia/Tashkent':'UZ','Asia/Almaty':'KZ','Asia/Shanghai':'CN','Asia/Tokyo':'JP','Asia/Seoul':'KR','Asia/Singapore':'SG','Asia/Bangkok':'TH','Australia/Sydney':'AU','America/New_York':'US','America/Chicago':'US','America/Denver':'US','America/Los_Angeles':'US','America/Toronto':'CA','America/Sao_Paulo':'BR','America/Mexico_City':'MX','Africa/Cairo':'EG'};
+let RN=null;try{RN=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
+const flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)))+' ':'';
+const cname=c=>{try{return RN?RN.of(c):c}catch(e){return c}};
+const countryOf=e=>e.country?flag(e.country)+cname(e.country):(TZC[e.tz]?flag(TZC[e.tz])+cname(TZC[e.tz])+' (time zone)':'');
+const dur=s=>s==null?'–':s<60?Math.round(s)+'s':Math.floor(s/60)+'m '+String(Math.round(s%60)).padStart(2,'0')+'s';
 async function stats(){
  app.innerHTML=`<div class="bar"><h2>Stats</h2></div><p class="mute">Loading visits…</p>`;
  const since=new Date(Date.now()-S.range*864e5);since.setHours(0,0,0,0);
- let ev=[];for(let from=0;from<50000;from+=1000){const{data,error}=await db.from('events').select('created_at,session,type,page,label,referrer,utm_source,utm_campaign,device').gte('created_at',since.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}ev=ev.concat(data);if(data.length<1000)break}
+ let ev=[];for(let from=0;from<50000;from+=1000){const{data,error}=await db.from('events').select('*').gte('created_at',since.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}ev=ev.concat(data);if(data.length<1000)break}
  const{count:leadN}=await db.from('leads').select('id',{count:'exact',head:true}).gte('created_at',since.toISOString());
- const views=ev.filter(e=>e.type==='view'),clicks=ev.filter(e=>e.type==='click');
+ const views=ev.filter(e=>e.type==='view'),clicks=ev.filter(e=>e.type==='click'),leaves=ev.filter(e=>e.type==='leave');
  const sess=new Set(views.map(e=>e.session)).size;
  const tally=(arr,key)=>{const m=new Map();for(const e of arr){const k=key(e);if(k)m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]).slice(0,10)};
  const host=r=>{try{return new URL(r).hostname.replace(/^www\./,'')}catch(e){return''}};
- const src=tally(views,e=>e.utm_source?(e.utm_source+(e.utm_campaign?' · '+e.utm_campaign:'')):(host(e.referrer)||'Direct'));
- const top=tally(clicks,e=>e.label);const pages=tally(views,e=>e.page.replace(/index\.html$/,'')||'/');
- const mob=views.filter(e=>e.device==='mobile').length;
+ const srcOf=e=>e.utm_source?(e.utm_source+(e.utm_campaign?' · '+e.utm_campaign:'')+(e.utm_content?' · '+e.utm_content:'')):(host(e.referrer)||'Direct');
+ const site=p=>(p||'').replace(/index\.html$/,'')||'/';
+ // One row per visitor: their first view, plus totals across their visit
+ const V=new Map();
+ for(const e of ev){let v=V.get(e.session);if(!v){if(e.type!=='view')continue;v={first:e,pages:new Set(),clicks:0,time:new Map(),scroll:new Map(),last:e.created_at};V.set(e.session,v)}
+  v.last=e.created_at;if(e.type==='view')v.pages.add(site(e.page));if(e.type==='click')v.clicks++;
+  if(e.type==='leave'){const p=site(e.page);if(e.secs!=null)v.time.set(p,Math.max(v.time.get(p)||0,e.secs));if(e.scroll!=null)v.scroll.set(p,Math.max(v.scroll.get(p)||0,e.scroll))}}
+ const vis=[...V.values()],firsts=vis.map(v=>v.first);
+ const pt=vis.flatMap(v=>[...v.time.values()]),ps=vis.flatMap(v=>[...v.scroll.values()]);
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const tSum=v=>[...v.time.values()].reduce((a,b)=>a+b,0),sMax=v=>v.scroll.size?Math.max(...v.scroll.values()):null;
+ const mob=firsts.filter(e=>e.device==='mobile').length,tab=firsts.filter(e=>e.device==='tablet').length;
  const days=[];for(let i=S.range-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push([localISO(d),0])}
  const di=new Map(days.map((d,i)=>[d[0],i]));for(const v of views){const k=localISO(v.created_at);if(di.has(k))days[di.get(k)][1]++}
  const mx=Math.max(1,...days.map(d=>d[1]));
  const bars=(list,empty)=>list.length?list.map(([k,n])=>`<div class="hbar"><span title="${esc(k)}">${esc(k)}</span><i style="width:${Math.max(2,n/list[0][1]*100)}%"></i><b>${n}</b></div>`).join(''):`<p class="mute">${empty}</p>`;
+ const depth=[['0–25%',0],['25–50%',0],['50–75%',0],['75–100%',0]];for(const s of ps)depth[Math.min(3,Math.floor(s/25.0001))][1]++;
+ const newData='Shows once new visits come in.';
+ const recent=vis.slice().sort((a,b)=>a.last<b.last?1:-1).slice(0,30);
  app.innerHTML=`<div class="bar"><h2>Stats</h2><div class="chips">${[7,30,90].map(r=>`<button class="s" data-r="${r}" aria-pressed="${S.range===r}">${r} days</button>`).join('')}</div></div>
- <div class="kpis"><div class="kpi"><b>${views.length}</b><span>Page views</span></div><div class="kpi"><b>${sess}</b><span>Visitors</span></div><div class="kpi"><b>${clicks.length}</b><span>Button clicks</span></div><div class="kpi hot"><b>${leadN||0}</b><span>Leads</span></div><div class="kpi"><b>${sess?((leadN||0)/sess*100).toFixed(1):'0'}%</b><span>Visitors who sent a lead</span></div><div class="kpi"><b>${views.length?Math.round(mob/views.length*100):0}%</b><span>On phones</span></div></div>
+ <div class="kpis"><div class="kpi"><b>${views.length}</b><span>Page views</span></div><div class="kpi"><b>${sess}</b><span>Visitors</span></div><div class="kpi"><b>${clicks.length}</b><span>Clicks</span></div><div class="kpi hot"><b>${leadN||0}</b><span>Leads</span></div><div class="kpi"><b>${sess?((leadN||0)/sess*100).toFixed(1):'0'}%</b><span>Visitors who sent a lead</span></div><div class="kpi"><b>${firsts.length?Math.round(mob/firsts.length*100):0}%</b><span>On phones${tab?` · ${Math.round(tab/firsts.length*100)}% tablets`:''}</span></div><div class="kpi"><b>${dur(avg(pt))}</b><span>Average time on a page</span></div><div class="kpi"><b>${ps.length?Math.round(avg(ps))+'%':'–'}</b><span>Average scroll depth</span></div></div>
  <div class="panel" style="margin-bottom:16px"><h3>Views per day</h3><div class="scroll"><div class="days" style="min-width:${S.range*8}px">${days.map(([d,n])=>`<div style="height:${n/mx*100}%" data-t="${day(d)}: ${n}"></div>`).join('')}</div></div><div class="mute" style="display:flex;justify-content:space-between"><span>${day(days[0][0])}</span><span>Today</span></div></div>
- <div class="grid2"><div class="panel"><h3>Where visitors come from</h3>${bars(src,'No visits yet.')}</div><div class="panel"><h3>Most clicked</h3>${bars(top,'No clicks yet.')}</div><div class="panel"><h3>Pages</h3>${bars(pages,'No visits yet.')}</div></div>
- <p class="mute" style="margin-top:16px">Tip: add <code>?utm_source=facebook&amp;utm_campaign=reel1</code> to the link in each Facebook ad to see which reel brings visitors.</p>`;
+ <div class="grid2">
+  <div class="panel"><h3>Where visitors come from</h3>${bars(tally(firsts,srcOf),'No visits yet.')}</div>
+  <div class="panel"><h3>Countries</h3>${bars(tally(firsts,countryOf),newData)}</div>
+  <div class="panel"><h3>Phones and computers</h3>${bars(tally(firsts,e=>e.model),newData)}</div>
+  <div class="panel"><h3>Browsers and apps</h3>${bars(tally(firsts,e=>e.browser),newData)}</div>
+  <div class="panel"><h3>Systems</h3>${bars(tally(firsts,e=>e.os),newData)}</div>
+  <div class="panel"><h3>Screen sizes</h3>${bars(tally(firsts,e=>e.screen&&e.screen.replace(/@.*/,'')),newData)}</div>
+  <div class="panel"><h3>Languages</h3>${bars(tally(firsts,e=>e.lang),newData)}</div>
+  <div class="panel"><h3>How far they scroll</h3>${ps.length?bars(depth.filter(d=>d[1]).sort((a,b)=>b[1]-a[1]),''):`<p class="mute">${newData}</p>`}</div>
+  <div class="panel"><h3>Most clicked</h3>${bars(tally(clicks,e=>e.label),'No clicks yet.')}</div>
+  <div class="panel"><h3>Pages</h3>${bars(tally(views,e=>site(e.page)),'No visits yet.')}</div>
+ </div>
+ <div class="panel" style="margin-top:16px"><h3>Latest visitors</h3>${recent.length?`<div class="scroll"><table class="vt"><thead><tr><th>When</th><th>Country</th><th>Device</th><th>Browser</th><th>Screen</th><th>Came from</th><th>Pages</th><th>Clicks</th><th>Time</th><th>Scroll</th></tr></thead><tbody>${recent.map(v=>{const e=v.first,s=sMax(v);return `<tr><td>${when(e.created_at)}</td><td>${esc(countryOf(e)||'–')}</td><td>${esc([e.model,e.os].filter(Boolean).join(' · ')||e.device||'–')}</td><td>${esc(e.browser||'–')}</td><td>${esc((e.screen||'').replace(/@.*/,'')||'–')}</td><td>${esc(srcOf(e))}</td><td>${esc([...v.pages].join(', '))}</td><td>${v.clicks}</td><td>${v.time.size?dur(tSum(v)):'–'}</td><td>${s==null?'–':s+'%'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mute">No visits yet.</p>'}</div>
+ <p class="mute" style="margin-top:16px">Tip: add <code>?utm_source=facebook&amp;utm_campaign=reel1</code> to the link in each Facebook ad to see which reel brings visitors. Visits from before Dec 22 have no device, country or scroll details.</p>`;
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.range=+b.dataset.r;stats()})}
 
 // ───── Routing & auth ─────
