@@ -20,7 +20,9 @@
   const debug = q.has('trk');
   // Visitor's choice from the cookie banner: 'yes', 'no' or null (not answered yet). Shared by every page on this address.
   let consent = ls.get('br_consent');
-  const allowed = () => consent !== 'no';
+  // Nothing is sent until the visitor taps Accept; until then events wait here, and Decline throws them away.
+  const allowed = () => consent === 'yes';
+  const pending = [];
 
   // Where the visitor came from (Facebook ads add utm_* or fbclid to the link)
   let utm = {};
@@ -125,7 +127,8 @@
   }
 
   async function track(type, label, extra) {
-    if (!db || !allowed()) return;
+    if (!db || consent === 'no') return;
+    if (!allowed()) { if (pending.length < 50 && type !== 'leave') pending.push([type, label, extra]); return; }
     await ready;
     if (legacy && type === 'leave') return;
     let { error } = await db.from('events').insert(rowFor(type, label, extra));
@@ -198,7 +201,8 @@
   // ── Cookie banner: Accept or Decline. Decline stops all counting on this browser. ──
   function setConsent(v) {
     consent = v; ls.set('br_consent', v);
-    if (v === 'no') { try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
+    if (v === 'no') { pending.length = 0; try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
+    else { const q2 = pending.splice(0); for (const a of q2) track(a[0], a[1], a[2]); }
     const el = document.getElementById('br-privacy'); if (el) el.remove();
     note('choice: ' + (v === 'yes' ? 'accepted' : 'declined'));
   }
@@ -208,10 +212,10 @@
     el.id = 'br-privacy';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Cookies and visit stats');
-    el.style.cssText = 'position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%) rotate(-.6deg);z-index:9999;width:min(560px,calc(100vw - 20px));box-sizing:border-box;background:#111;color:#f6ecd6;font:13px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;text-align:left;padding:11px 12px 11px 14px;border:2px solid #f6ecd6;border-radius:14px;box-shadow:4px 4px 0 #8fd0ff,0 8px 24px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center';
-    const btn = 'flex:none;font:700 13px system-ui,-apple-system,sans-serif;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:36px';
-    el.innerHTML = '<span style="flex:1 1 260px"><b style="font-family:\'Permanent Marker\',\'Marker Felt\',cursive;font-weight:400;font-size:15px;letter-spacing:.02em">Cookies?</b> I\'d like to count your visit anonymously: pages, taps and device type. No names, no ads. <a href="privacy.html" style="color:#8fd0ff">Privacy</a></span>' +
-      '<span style="display:flex;gap:8px;margin-left:auto"><button type="button" data-c="no" style="' + btn + ';background:transparent;color:#f6ecd6;border:2px solid #f6ecd6">Decline</button><button type="button" data-c="yes" style="' + btn + ';background:#f6ecd6;color:#111;border:2px solid #f6ecd6">Accept</button></span>';
+    el.style.cssText = 'position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:9999;max-width:calc(100vw - 20px);box-sizing:border-box;background:#111;color:#f6ecd6;font:12px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;padding:5px 5px 5px 12px;border:1.5px solid #f6ecd6;border-radius:999px;box-shadow:2px 2px 0 #8fd0ff;display:flex;gap:6px;align-items:center;white-space:nowrap';
+    const btn = 'font:700 12px system-ui,-apple-system,sans-serif;border-radius:999px;padding:5px 10px;cursor:pointer;border:1.5px solid #f6ecd6;line-height:1.1';
+    el.innerHTML = '<a href="privacy.html" style="color:#f6ecd6;text-decoration:none" title="What is counted">🍪 Cookies?</a>' +
+      '<button type="button" data-c="no" style="' + btn + ';background:transparent;color:#f6ecd6">No</button><button type="button" data-c="yes" style="' + btn + ';background:#f6ecd6;color:#111">OK</button>';
     el.querySelector('[data-c="yes"]').onclick = () => setConsent('yes');
     el.querySelector('[data-c="no"]').onclick = () => setConsent('no');
     document.body.appendChild(el);
@@ -225,6 +229,6 @@
   if (document.body) startBanner(); else addEventListener('DOMContentLoaded', startBanner);
 
   window.BR = { ok: !!db, db, track, sendLead, cfg: C, consent: () => consent, setConsent, banner };
-  if (debug) note('choice so far: ' + (consent === 'yes' ? 'accepted' : consent === 'no' ? 'declined, nothing is sent' : 'not answered yet'));
+  if (debug) note('choice so far: ' + (consent === 'yes' ? 'accepted' : consent === 'no' ? 'declined, nothing is sent' : 'not answered yet, nothing sent until OK'));
   track('view', debug ? 'debug check' : document.title);
 })();
