@@ -156,7 +156,7 @@ main{padding-block:22px 60px;max-width:1240px}
 .key i.d-mobile,.key i.d-tablet,.key i.d-desktop{display:inline-block}
 .d-mobile{background:var(--red)}.d-tablet{background:var(--blue)}.d-desktop{background:var(--ink)}
 details.more{margin:0 0 16px}
-@media (max-width:600px){.filters>div{width:100%}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}.seg button{padding:4px 6px;font-size:13px;line-height:1.2;overflow-wrap:anywhere}}
+@media (max-width:600px){.filters>div{width:100%}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}.seg button{padding:4px 6px;font-size:13px;line-height:1.2;justify-content:center;text-align:center}}
 details.more summary{cursor:pointer;font-weight:800;padding:12px 16px;border:3px solid var(--line);border-radius:14px;background:var(--card)}
 details.more[open] summary{margin-bottom:16px}
 .money{font-variant-numeric:tabular-nums}
@@ -422,7 +422,7 @@ function wireMap(byCode,total){
 async function stats(){
  const r=S.range;
  const bar=`<div class="bar"><h2>Stats</h2></div>
- <div class="filters"><div><span class="fl">Site</span><div class="seg">${Object.entries(SITES).map(([k,n])=>`<button data-site="${k}" aria-pressed="${S.site===k}">${n}</button>`).join('')}</div></div>
+ <div class="filters"><div><span class="fl">Site</span><div class="seg">${Object.entries(SITES).map(([k,n])=>`<button data-site="${k}" aria-pressed="${S.site===k}">${n.replace('studio.','studio.<wbr>')}</button>`).join('')}</div></div>
  <div><span class="fl">Period</span><div class="seg">${[[1,'Today'],[7,'7 days'],[30,'30 days'],[90,'90 days']].map(([k,n])=>`<button data-r="${k}" aria-pressed="${r===k}">${n}</button>`).join('')}</div></div></div>`;
  const wire=()=>{app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.range=+b.dataset.r;S.shown=25;saveView();stats()});
   app.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>{S.site=b.dataset.site;S.shown=25;saveView();draw()})};
