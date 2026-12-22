@@ -1,28 +1,35 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy and cookies · BRANTSY Studio</title><meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Noto+Sans+Georgian:wght@400;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#d42a1c;color:#f6ecd6;font:17px/1.6 system-ui,-apple-system,sans-serif}
 main{max-width:660px;margin:0 auto;padding:40px 22px 70px}
-h1{font-family:'Permanent Marker','Marker Felt',cursive;font-weight:400;font-size:clamp(34px,8vw,48px);line-height:1.1;margin:0 0 14px;color:#f6ecd6;-webkit-text-stroke:.06em #111;paint-order:stroke fill;text-shadow:.05em .06em 0 #8fd0ff}
-h2{font-family:'Permanent Marker','Marker Felt',cursive;font-weight:400;font-size:22px;margin:30px 0 6px}
+h1{font-family:'Permanent Marker','Noto Sans Georgian','Marker Felt',cursive;font-weight:400;font-size:clamp(34px,8vw,48px);line-height:1.1;margin:0 0 14px;color:#f6ecd6;-webkit-text-stroke:.06em #111;paint-order:stroke fill;text-shadow:.05em .06em 0 #8fd0ff}
+h2{font-family:'Permanent Marker','Noto Sans Georgian','Marker Felt',cursive;font-weight:400;font-size:22px;margin:30px 0 6px}
 a{color:#fff}ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
 .box{background:#111;border:2px solid #f6ecd6;border-radius:14px;box-shadow:4px 4px 0 #8fd0ff;padding:16px 18px;margin:18px 0}
 .box p{margin:0 0 12px}.btns{display:flex;gap:10px;flex-wrap:wrap}
 button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padding:10px 18px;cursor:pointer;border:2px solid #f6ecd6}
 .y{background:#f6ecd6;color:#111}.n{background:transparent;color:#f6ecd6}
 .k{opacity:.85;font-size:15px;margin-top:34px}
+#lang{float:right;display:flex;border:2px solid #111;border-radius:999px;overflow:hidden;background:#f6ecd6;box-shadow:2px 2px 0 #8fd0ff;margin:4px 0 10px 10px}
+#lang button{min-width:44px;min-height:36px;border:0;border-radius:0;padding:0 10px;background:transparent;color:#111;font:700 13px system-ui,sans-serif}
+#lang button[aria-pressed=true]{background:#111;color:#f6ecd6}
+[hidden]{display:none!important}
 </style></head>
 <body><main>
+<div id="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ka" aria-pressed="false" lang="ka">ქარ</button></div>
 <h1>Privacy and cookies</h1>
-<p>This page explains what BRANTSY Studio counts when you visit, why, and how to say no. It covers both BRANTSY sites: the main BRANTSY page and the BRANTSY Studio site.</p>
+<p data-l="en">This page explains what BRANTSY Studio counts when you visit, why, and how to say no. It covers both BRANTSY sites: the main BRANTSY page and the BRANTSY Studio site.</p>
+<p data-l="ka" lang="ka" hidden>ეს გვერდი განმარტავს, რას ითვლის BRANTSY Studio შენი ვიზიტისას, რატომ და როგორ შეგიძლია უარის თქმა. ის ეხება ორივე BRANTSY საიტს: მთავარ BRANTSY გვერდს და BRANTSY Studio-ს საიტს.</p>
 
 <div class="box" id="choice">
-<p><b>Your choice:</b> <span id="now">checking…</span></p>
-<div class="btns"><button class="y" type="button" data-c="yes">Accept counting</button><button class="n" type="button" data-c="no">Decline counting</button></div>
+<p><b id="yc">Your choice:</b> <span id="now">checking…</span></p>
+<div class="btns"><button class="y" type="button" data-c="yes" id="by">Accept counting</button><button class="n" type="button" data-c="no" id="bn">Decline counting</button></div>
 </div>
 
+<div data-l="en">
 <h2>What is counted</h2>
 <ul>
 <li>Which pages you open and which links or buttons you tap</li>
@@ -45,6 +52,7 @@ button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padd
 <h2>What is kept in your browser</h2>
 <ul>
 <li>A random visit number, kept only in the open tab and gone when you close it</li>
+<li>Your language choice, EN or ქარ</li>
 <li>Your Accept or Decline choice, so the banner doesn't ask again</li>
 </ul>
 
@@ -59,12 +67,52 @@ button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padd
 <p>Write to BRANTSY Studio on Facebook.</p>
 
 <p class="k"><a href="./">← Back to BRANTSY Studio</a> · Updated 22 December 2026</p>
+</div>
+<div data-l="ka" lang="ka" hidden>
+<h2>რას ვითვლი</h2>
+<ul>
+<li>რომელ გვერდებს ხსნი და რომელ ბმულებს ან ღილაკებს აჭერ</li>
+<li>რამდენად ქვემოთ ჩამოდიხარ გვერდზე და რამდენ ხანს რჩება ის გახსნილი</li>
+<li>საიდან მოხვედი, მაგალითად Facebook-ის რეკლამიდან ან სხვა საიტიდან</li>
+<li>შენი ბრაუზერი ან აპი, სისტემა, მოწყობილობის ტიპი (მაგალითად iPhone ან Samsung-ის მოდელი), ეკრანის ზომა, ენა და საათის სარტყელი</li>
+<li>შენი ქვეყანა, რომელიც კავშირიდან განისაზღვრება ვიზიტის შენახვისას</li>
+</ul>
+<h2>რატომ</h2>
+<p>რომ დავინახო, რომელი რეკლამები და გვერდები მოიყვანს ხალხს, რას ათვალიერებენ და რომელ ტელეფონებსა და ეკრანებს უნდა მოერგოს დიზაინი. არაფერი გამოიყენება რეკლამისთვის და არაფერი იყიდება.</p>
+<h2>რას არ ვითვლი</h2>
+<ul>
+<li>სახელებს, ელფოსტას ან ტელეფონის ნომრებს, თუ თავად არ ჩაწერ მათ საკონტაქტო ფორმაში</li>
+<li>IP მისამართი არ ინახება</li>
+<li>არანაირი სარეკლამო ან მეთვალყურე ქუქი-ფაილი</li>
+</ul>
+<h2>რა ინახება შენს ბრაუზერში</h2>
+<ul>
+<li>ვიზიტის შემთხვევითი ნომერი, მხოლოდ გახსნილ ჩანართში, და ქრება ჩანართის დახურვისას</li>
+<li>შენი ენის არჩევანი, EN ან ქარ</li>
+<li>შენი თანხმობა ან უარი, რომ ბანერმა ხელახლა არ გკითხოს</li>
+</ul>
+<h2>სად ინახება</h2>
+<p>ვიზიტების ჩანაწერები და საკონტაქტო ფორმის შეტყობინებები ინახება Supabase-ის მონაცემთა ბაზაში. მათი წაკითხვა მხოლოდ საიტის მფლობელს შეუძლია, სისტემაში შესვლის შემდეგ.</p>
+<p>როგორც საიტების უმეტესობა, ეს გვერდებიც შრიფტებს Google Fonts-იდან და კოდს jsDelivr-იდან ტვირთავს. ეს სერვისები ხედავენ შენს კავშირს, როცა ბრაუზერი ფაილებს იღებს.</p>
+<h2>შენი არჩევანი</h2>
+<p>სანამ კუთხეში პატარა ღილაკზე „ქუქი-ფაილები?“ <b>OK</b>-ს ან ზემოთ <b>დათვლაზე თანხმობას</b> არ დააჭერ, არაფერი ითვლება. უარის სათქმელად დააჭირე <b>არა</b>-ს იქ, ზემოთ <b>დათვლაზე უარს</b> ან <b>ქუქი-ფაილებს</b> რომელიმე საიტის ბოლოში. ამის შემდეგ შენი ვიზიტების შესახებ არაფერი იგზავნება. საკონტაქტო ფორმა მაინც მუშაობს.</p>
+<h2>კითხვები</h2>
+<p>მომწერე BRANTSY Studio-ს Facebook-ზე.</p>
+<p class="k"><a href="./">← დაბრუნება BRANTSY Studio-ზე</a> · განახლდა 2026 წლის 22 დეკემბერს</p>
+</div>
 </main>
 <script>
 (function(){
  const now=document.getElementById('now');
  const get=()=>{try{return localStorage.getItem('br_consent')}catch(e){return null}};
- const show=()=>{const c=get();now.textContent=c==='yes'?'Accepted. Your visits are counted anonymously.':c==='no'?'Declined. Nothing about your visits is sent.':'Not chosen yet. Nothing is counted until you accept.'};
+ let L='en';try{L=(localStorage.getItem('brantsy_lang')||(/^ka\b/i.test(navigator.language||'')?'ka':'en'))==='ka'?'ka':'en'}catch(e){}
+ const W={en:{yc:'Your choice:',by:'Accept counting',bn:'Decline counting',yes:'Accepted. Your visits are counted anonymously.',no:'Declined. Nothing about your visits is sent.',none:'Not chosen yet. Nothing is counted until you accept.'},
+  ka:{yc:'შენი არჩევანი:',by:'დათვლაზე თანხმობა',bn:'დათვლაზე უარი',yes:'მიღებულია. შენი ვიზიტები ანონიმურად ითვლება.',no:'უარყოფილია. შენი ვიზიტების შესახებ არაფერი იგზავნება.',none:'ჯერ არ აგირჩევია. სანამ არ დაეთანხმები, არაფერი ითვლება.'}};
+ const show=()=>{const c=get(),w=W[L];now.textContent=c==='yes'?w.yes:c==='no'?w.no:w.none;
+  ['yc','by','bn'].forEach(id=>document.getElementById(id).textContent=w[id]);document.documentElement.lang=L;
+  document.querySelectorAll('[data-l]').forEach(e=>e.hidden=e.dataset.l!==L);
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L))};
+ document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{L=b.dataset.lang;try{localStorage.setItem('brantsy_lang',L)}catch(e){}show()});
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('br_consent',b.dataset.c);if(b.dataset.c==='no'){sessionStorage.removeItem('br_sid');sessionStorage.removeItem('br_utm')}}catch(e){}show()});
  show();
 })();

@@ -214,8 +214,10 @@
     el.setAttribute('aria-label', 'Cookies and visit stats');
     el.style.cssText = 'position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:9999;max-width:calc(100vw - 20px);box-sizing:border-box;background:#111;color:#f6ecd6;font:12px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;padding:5px 5px 5px 12px;border:1.5px solid #f6ecd6;border-radius:999px;box-shadow:2px 2px 0 #8fd0ff;display:flex;gap:6px;align-items:center;white-space:nowrap';
     const btn = 'font:700 12px system-ui,-apple-system,sans-serif;border-radius:999px;padding:5px 10px;cursor:pointer;border:1.5px solid #f6ecd6;line-height:1.1';
-    el.innerHTML = '<a href="privacy.html" style="color:#f6ecd6;text-decoration:none" title="What is counted">🍪 Cookies?</a>' +
-      '<button type="button" data-c="no" style="' + btn + ';background:transparent;color:#f6ecd6">No</button><button type="button" data-c="yes" style="' + btn + ';background:#f6ecd6;color:#111">OK</button>';
+    // English or Georgian, following the site's language switch (key brantsy_lang)
+    let ka = false; try { ka = localStorage.getItem('brantsy_lang') === 'ka'; } catch (e) {}
+    el.innerHTML = '<a href="privacy.html" style="color:#f6ecd6;text-decoration:none" title="' + (ka ? 'რას ვითვლი' : 'What is counted') + '">🍪 ' + (ka ? 'ქუქი-ფაილები?' : 'Cookies?') + '</a>' +
+      '<button type="button" data-c="no" style="' + btn + ';background:transparent;color:#f6ecd6">' + (ka ? 'არა' : 'No') + '</button><button type="button" data-c="yes" style="' + btn + ';background:#f6ecd6;color:#111">OK</button>';
     el.querySelector('[data-c="yes"]').onclick = () => setConsent('yes');
     el.querySelector('[data-c="no"]').onclick = () => setConsent('no');
     document.body.appendChild(el);
@@ -228,7 +230,9 @@
   }, true);
   if (document.body) startBanner(); else addEventListener('DOMContentLoaded', startBanner);
 
-  window.BR = { ok: !!db, db, track, sendLead, cfg: C, consent: () => consent, setConsent, banner };
+  // Redraw the cookie pill in the new language when the visitor flips EN / KA
+  function relang() { const el = document.getElementById('br-privacy'); if (el) { el.remove(); banner(); } }
+  window.BR = { ok: !!db, db, track, sendLead, cfg: C, consent: () => consent, setConsent, banner, relang };
   if (debug) note('choice so far: ' + (consent === 'yes' ? 'accepted' : consent === 'no' ? 'declined, nothing is sent' : 'not answered yet, nothing sent until OK'));
   track('view', debug ? 'debug check' : document.title);
 })();
