@@ -46,7 +46,7 @@ a{color:inherit}
 </style>
 <div id="bar"></div>
 <header id="top" class="band">
-  <a class="logo" href="https://hitmaan444.github.io/brantsy/" aria-label="BRANTSY home"><b class="mk">BRANTSY</b><span class="tape">STUDIO</span></a>
+  <a class="logo" href="https://brantsy.com/" aria-label="BRANTSY home"><b class="mk">BRANTSY</b><span class="tape">STUDIO</span></a>
   <nav><a href="#work">My sites</a><a href="#packages">Prices</a><a href="#contact">Contact me</a></nav>
   <div id="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ka" aria-pressed="false" lang="ka">ქარ</button></div>
   <a class="btn fb" href="#">Message me</a>
@@ -248,11 +248,11 @@ footer{border-top:4px solid var(--ink);padding-block:26px;display:flex;flex-wrap
   <p class="or">or</p>
   <a class="btn fb alt" href="#" data-track="facebook:contact">Message us on Facebook</a>
 </section>
-<footer class="band"><span>© 2026 BRANTSY Studio · Tbilisi</span><span><a href="privacy.html">Privacy</a> · <a href="#" data-consent>Cookie settings</a> · <a href="https://hitmaan444.github.io/brantsy/">← BRANTSY</a></span></footer>
+<footer class="band"><span>© 2026 BRANTSY Studio · Tbilisi</span><span><a href="privacy.html">Privacy</a> · <a href="#" data-consent>Cookie settings</a> · <a href="https://brantsy.com/">← BRANTSY</a></span></footer>
 
 <script src="js/config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/site.js?v=7"></script>
+<script src="js/site.js?v=8"></script>
 <script>
 {
 const BR=window.BR||{ok:false,track(){},cfg:{}};
@@ -294,8 +294,11 @@ const KA={
  "The form isn't connected yet. Please message us on Facebook.":'ფორმა ჯერ არ მუშაობს. მომწერე Facebook-ზე.','Sending…':'იგზავნება…',
  "Got it! We'll message you soon.":'მივიღე! მალე მოგწერ.',"Couldn't send right now. Please message us on Facebook.":'ახლა ვერ გაიგზავნა. მომწერე Facebook-ზე.'
 };
+try{const q=new URLSearchParams(location.search).get('lang');if(q==='ka'||q==='en')localStorage.setItem('brantsy_lang',q)}catch(e){}
 let LANG='en';try{LANG=localStorage.getItem('brantsy_lang')||(/^ka\b/i.test(navigator.language||'')?'ka':'en')}catch(e){}
 if(LANG!=='ka')LANG='en';
+// Language follows the visitor between brantsy.com and studio.brantsy.com (different addresses keep separate storage)
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;try{const u=new URL(a.href);if(u.host!==location.host&&/(^|\.)brantsy\.com$/.test(u.hostname)){u.searchParams.set('lang',LANG);a.href=u.href}}catch(err){}},true);
 const T=t=>LANG==='ka'&&KA[t]||t;
 const SKIP='script,style,.feed,h1,h2,#tick,.logo,#lang,#track,#pk,#l-package,#br-privacy';
 const relabel=()=>{document.documentElement.lang=LANG;

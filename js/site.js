@@ -107,13 +107,15 @@
     } catch (e) {}
   })();
 
+  // brantsy.com and studio.brantsy.com are logged under the same page names as the old github.io paths
+  const sitePath = (h, p) => (h === 'studio.brantsy.com' ? '/brantsy-studio' : (h === 'brantsy.com' || h === 'www.brantsy.com') ? '/brantsy' : '') + p;
   // Before the database has the new columns, fall back to the old, smaller row
   let legacy = false;
   const oldDevice = matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop';
   const isColumnError = e => e && (e.code === 'PGRST204' || e.code === '42703' || e.code === '23514' || /column|violates check/i.test(e.message || ''));
   function rowFor(type, label, extra) {
     const base = {
-      session: sid, type, page: cut(location.pathname, 200), label: cut(label, 120),
+      session: sid, type, page: cut(sitePath(location.hostname, location.pathname), 200), label: cut(label, 120),
       referrer: ref, utm_source: utm.s || '', utm_campaign: utm.c || ''
     };
     if (legacy) return Object.assign(base, { device: oldDevice });
@@ -194,7 +196,7 @@
     if (!a || a.closest('#br-privacy') || a.closest('[data-consent]')) return;
     const text = (a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
     let where = '';
-    if (a.href) { try { const u = new URL(a.href, location.href); where = u.host === location.host ? u.pathname + u.hash : u.host + u.pathname; } catch (err) {} }
+    if (a.href) { try { const u = new URL(a.href, location.href); where = u.host === location.host ? sitePath(u.hostname, u.pathname) + u.hash : u.host + u.pathname; } catch (err) {} }
     track('click', (text || a.tagName.toLowerCase()) + (where ? ' → ' + where : ''));
   }, true);
 

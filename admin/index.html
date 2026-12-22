@@ -250,7 +250,7 @@ const SECTIONS={work:'Sites we made',packages:'Packages',contact:'Contact form',
 const pageName=p=>{const k=(p||'').replace(/index\.html$/,'')||'/';return PAGES[k]||PAGES[k+'/']||k};
 const pageShort=p=>pageName(p).replace(/ \(.*\)$/,'');
 function hostName(h){h=(h||'').replace(/^www\.|^m\.|^l\.|^lm\./,'');
- const known={'facebook.com':'Facebook','instagram.com':'Instagram','google.com':'Google search','google.ge':'Google search','bing.com':'Bing search','t.co':'X (Twitter)','youtube.com':'YouTube','tiktok.com':'TikTok','linkedin.com':'LinkedIn','hitmaan444.github.io':'your own sites','iraklijaparize.com':'Irakli Japaridze site','wa.me':'WhatsApp','t.me':'Telegram'};
+ const known={'facebook.com':'Facebook','instagram.com':'Instagram','google.com':'Google search','google.ge':'Google search','bing.com':'Bing search','t.co':'X (Twitter)','youtube.com':'YouTube','tiktok.com':'TikTok','linkedin.com':'LinkedIn','hitmaan444.github.io':'your own sites','brantsy.com':'your own sites','studio.brantsy.com':'your own sites','iraklijaparize.com':'Irakli Japaridze site','wa.me':'WhatsApp','t.me':'Telegram'};
  for(const k in known)if(h===k||h.endsWith('.'+k))return known[k];return h}
 // What a click label means, in words
 function clickName(e){
@@ -266,7 +266,7 @@ function clickName(e){
  const m=L.match(/^(.*?)(?: → (.*))?$/);const text=(m[1]||'').trim(),to=m[2]||'';
  let dest='';
  if(to.startsWith('/')){const [p,h]=to.split('#');dest=h?'goes to '+(SECTIONS[h]||h):(pageName(p)===pageName(e.page)?'':'opens '+pageName(p))}
- else if(to){const hp=to.indexOf('/'),h=hp<0?to:to.slice(0,hp);dest='opens '+(h==='hitmaan444.github.io'?pageName(to.slice(hp)):hostName(h))}
+ else if(to){const hp=to.indexOf('/'),h=hp<0?to:to.slice(0,hp);dest='opens '+(h==='hitmaan444.github.io'?pageName(to.slice(hp)):h==='studio.brantsy.com'?pageName('/brantsy-studio'+to.slice(hp)):(h==='brantsy.com'||h==='www.brantsy.com')?pageName('/brantsy'+to.slice(hp)):hostName(h))}
  return '“'+(text||'button')+'”'+(dest?' → '+dest:'')+where}
 function srcName(e,host){
  if(e.utm_source){const s=/^(facebook|fb|ig|instagram)$/i.test(e.utm_source)?(/^(ig|instagram)$/i.test(e.utm_source)?'Instagram':'Facebook')+' ad':e.utm_source+' link';
