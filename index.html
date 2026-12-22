@@ -21,6 +21,8 @@ a{color:inherit}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--ink);color:var(--cream);border-radius:999px;font-weight:800;text-decoration:none;box-shadow:4px 4px 0 var(--blue);transition:transform .15s}
 .btn:hover,.btn:focus-visible{transform:translate(-2px,-2px);outline:3px solid var(--cream);outline-offset:2px}
 .bolt{position:absolute;width:var(--w,80px);pointer-events:none}
+.bolt.b3{width:calc(var(--w,80px)*1.4);aspect-ratio:2/3;height:auto;margin:calc(var(--w,80px)*-.2) 0 0 calc(var(--w,80px)*-.2)}
+#hero .bolt.b3.a{pointer-events:auto;touch-action:pan-y;cursor:grab}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -90,18 +92,13 @@ a{color:inherit}
 .feed .c5 b{font-family:var(--mark);background:var(--ink);color:var(--cream);box-shadow:1cqw 1cqw 0 var(--blue)}
 .phone small{position:absolute;bottom:-34px;left:-40px;right:-40px;text-align:center;font-size:13px;opacity:.9;white-space:nowrap}
 #hero .bolt.a{--w:clamp(56px,6vw,100px);left:46%;top:18%;transform:translateY(calc(var(--p,0)*-6vh)) rotate(calc(-14deg - var(--p,0)*30deg))}
-#b3d{position:absolute;left:calc(46% - 2vw);top:12%;width:clamp(110px,11vw,190px);aspect-ratio:3/4;transform:translateY(calc(var(--p,0)*-6vh));pointer-events:none;opacity:0;transition:opacity .6s}
-#b3d canvas{width:100%;height:100%;display:block}
-#b3d.on{opacity:1;pointer-events:auto;cursor:grab;touch-action:pan-y}
-#b3d.on~.bolt.a,.has3d #hero .bolt.a{visibility:hidden}
 #hero .bolt.b{--w:clamp(40px,4.5vw,76px);right:3%;bottom:10%;transform:rotate(calc(20deg + var(--p,0)*50deg))}
 #hero .bolt.c{--w:clamp(36px,3.6vw,60px);left:3%;bottom:9%;transform:rotate(calc(-20deg - var(--p,0)*40deg))}
 #hero .bolt.e{--w:clamp(44px,4.6vw,80px);right:4%;top:16%;transform:translateY(calc(var(--p,0)*-5vh)) rotate(calc(22deg + var(--p,0)*20deg))}
-@media(max-width:899px){#b3d{left:auto;right:2%;top:9%;width:clamp(96px,26vw,130px)}#hero .bolt.c{bottom:4%;left:5%}#hero .bolt.e{top:auto;bottom:32%;right:5%}#hero .st{grid-template-columns:1fr;align-content:start;gap:40px;padding-top:100px;padding-bottom:72px}#hero h1{font-size:clamp(46px,12.5vw,84px)}#hero p{margin:14px 0 20px}.phone{width:min(230px,58vw);border-width:8px;border-radius:34px}.phone .scr{border-radius:26px}#hero .bolt.a{left:auto;right:6%;top:13%}#hero .bolt.b{bottom:4%}}
+@media(max-width:899px){#hero .bolt.c{bottom:4%;left:5%}#hero .bolt.e{top:auto;bottom:32%;right:5%}#hero .st{grid-template-columns:1fr;align-content:start;gap:40px;padding-top:100px;padding-bottom:72px}#hero h1{font-size:clamp(46px,12.5vw,84px)}#hero p{margin:14px 0 20px}.phone{width:min(230px,58vw);border-width:8px;border-radius:34px}.phone .scr{border-radius:26px}#hero .bolt.a{left:auto;right:6%;top:13%}#hero .bolt.b{bottom:4%}}
 </style>
 <section id="hero" data-s="pin">
   <div class="st band">
-    <div id="b3d" aria-hidden="true"></div>
     <svg class="bolt a" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" transform="translate(4 4)"/><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#f6ecd6" stroke="#111" stroke-width="4" stroke-linejoin="round"/></svg>
     <svg class="bolt b" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#111"/></svg>
     <svg class="bolt c" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>
@@ -354,54 +351,64 @@ if(BR.ok){Promise.all([
 }
 </script>
 <script type="module">
-// 3D lightning bolt in the hero: floats, catches the light, tilts with the mouse
-// (or with the phone when the visitor taps it and allows motion). Falls back to the flat bolt.
-const box=document.getElementById('b3d');
+// Every lightning bolt on the page becomes a 3D BRANTSY bolt: it floats, a blue light glints
+// across it, and it tilts with the mouse (on iPhone: drag the bolt beside the headline, or tap it
+// and allow motion to tilt with the phone). One shared 3D renderer draws all of them, only while
+// they're on screen. Where 3D can't run, the flat bolts stay.
+const flat=[...document.querySelectorAll('svg.bolt')];
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(box&&!rm){(async()=>{try{
+function say(m){if(!/[?&]b3d/.test(location.search))return;const d=document.createElement('p');d.textContent=m;d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#111;color:#fff;padding:6px 10px;font:14px monospace';document.body.appendChild(d)}
+if(flat.length&&!rm){(async()=>{try{
  const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
- const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
- R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputColorSpace=T.SRGBColorSpace;
- box.appendChild(R.domElement);
- const S=new T.Scene(),C=new T.PerspectiveCamera(30,3/4,1,600);C.position.set(0,0,235);
- // the BRANTSY bolt outline (same as the flat SVG), centred
+ const W=200,H=300,R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+ R.setPixelRatio(1);R.setSize(W,H,false);R.outputColorSpace=T.SRGBColorSpace;
+ const S=new T.Scene(),C=new T.PerspectiveCamera(30,W/H,1,600);C.position.set(0,0,235);
  const P=[[38,2],[6,56],[26,56],[16,98],[54,38],[33,38]],sh=new T.Shape();
  P.forEach(([x,y],i)=>i?sh.lineTo(x-30,50-y):sh.moveTo(x-30,50-y));sh.closePath();
  const G=new T.ExtrudeGeometry(sh,{depth:9,bevelEnabled:true,bevelThickness:2.2,bevelSize:1.6,bevelSegments:3});G.center();
- const g=new T.Group();S.add(g);
- const cream=new T.MeshPhysicalMaterial({color:0xf6ecd6,roughness:.32,metalness:.05,clearcoat:1,clearcoatRoughness:.15,sheen:.4,sheenColor:0x8fd0ff});
- const bolt=new T.Mesh(G,cream);g.add(bolt);
- const ink=new T.Mesh(G,new T.MeshBasicMaterial({color:0x111111,side:T.BackSide}));ink.scale.setScalar(1.07);g.add(ink); // black outline
- const echo=new T.Mesh(G,new T.MeshStandardMaterial({color:0x8fd0ff,roughness:.5}));echo.position.set(4,-5,-9);g.add(echo); // blue echo
+ const ink=new T.MeshBasicMaterial({color:0x111111,side:T.BackSide});
+ const make=(body,outline,echo)=>{const g=new T.Group();g.add(new T.Mesh(G,body));
+  if(outline){const o=new T.Mesh(G,ink);o.scale.setScalar(1.07);g.add(o)}
+  if(echo){const e=new T.Mesh(G,new T.MeshStandardMaterial({color:0x8fd0ff,roughness:.5}));e.position.set(4,-5,-9);g.add(e)}
+  g.visible=false;S.add(g);return g};
+ const look={
+  cream:make(new T.MeshPhysicalMaterial({color:0xf6ecd6,roughness:.32,clearcoat:1,clearcoatRoughness:.15,sheen:.4,sheenColor:0x8fd0ff}),true,true),
+  black:make(new T.MeshPhysicalMaterial({color:0x151515,roughness:.28,metalness:.2,clearcoat:1,clearcoatRoughness:.1}),false,false),
+  blue:make(new T.MeshPhysicalMaterial({color:0x8fd0ff,roughness:.3,clearcoat:1,clearcoatRoughness:.15}),true,false)};
  S.add(new T.AmbientLight(0xffffff,.75));
  const key=new T.DirectionalLight(0xffffff,2.2);key.position.set(40,60,90);S.add(key);
- const glint=new T.PointLight(0x8fd0ff,900,0,1.6);glint.position.set(-40,20,60);S.add(glint);
- const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(w&&h){R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}};
- size();new ResizeObserver(size).observe(box);
- // tilt targets: mouse on computers, motion or a finger drag on phones
+ const glint=new T.PointLight(0x8fd0ff,900,0,1.6);S.add(glint);
+ // swap each flat bolt for a canvas in the same spot (same classes, so it keeps its place and scroll motion)
+ const items=flat.map((svg,k)=>{const fills=[...svg.querySelectorAll('path')].map(p=>(p.getAttribute('fill')||'').toLowerCase());
+  const kind=fills.length>1?'cream':fills[0]==='#111'?'black':fills[0]==='#8fd0ff'?'blue':'cream';
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.setAttribute('aria-hidden','true');
+  c.setAttribute('class',svg.getAttribute('class')+' b3');svg.after(c);svg.style.display='none';
+  return{c,x:c.getContext('2d'),kind,ph:k*1.7,sec:c.closest('[data-s]'),seen:true}});
+ // tilt: mouse everywhere; on touch screens drag the hero bolt, or tap it to use the phone's motion
  let tx=0,ty=0,rx=0,ry=0;
  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tx=(e.clientY/innerHeight-.5)*.9;ty=(e.clientX/innerWidth-.5)*1.3}},{passive:true});
- let sx=0,sy=0;box.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
- box.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&e.buttons){ty=(e.clientX-sx)/60;tx=(e.clientY-sy)/80}},{passive:true});
+ const lead=items.find(it=>it.c.matches('#hero .bolt.a'));
+ if(lead){let sx=0,sy=0;lead.c.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+  lead.c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&e.buttons){ty=(e.clientX-sx)/60;tx=(e.clientY-sy)/80}},{passive:true})}
  const tilt=e=>{if(e.gamma==null)return;ty=Math.max(-1,Math.min(1,e.gamma/30));tx=Math.max(-.8,Math.min(.8,(e.beta-45)/40))};
  const DOE=window.DeviceOrientationEvent;
- if(DOE&&typeof DOE.requestPermission==='function'){ // iPhone: ask only when the visitor taps the bolt
-  box.addEventListener('click',()=>DOE.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',tilt)}).catch(()=>{}),{once:true});
- }else if(DOE&&matchMedia('(pointer: coarse)').matches)addEventListener('deviceorientation',tilt);
- // render only while the hero is on screen
- let seen=true,raf=0;new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen&&!raf)raf=requestAnimationFrame(loop)}).observe(box);
- const hero=document.getElementById('hero');let t0=performance.now();
- function loop(now){raf=0;if(!seen||document.hidden)return;
-  const t=(now-t0)/1000,p=+hero.style.getPropertyValue('--p')||0;
-  rx+=(tx-rx)*.08;ry+=(ty-ry)*.08;
-  g.rotation.set(rx+Math.sin(t*.9)*.08,ry+Math.sin(t*.6)*.25+p*2.4,-.22+Math.sin(t*.7)*.05);
-  g.position.y=Math.sin(t*1.3)*2.5;
-  glint.position.x=-40+Math.sin(t*.8)*70;glint.position.y=20+Math.cos(t*.6)*30;
-  R.render(S,C);raf=requestAnimationFrame(loop)}
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seen&&!raf)raf=requestAnimationFrame(loop)});
- raf=requestAnimationFrame(loop);box.classList.add('on');say('3D on');
-}catch(err){box.remove();say('3D off: '+(err&&err.message||err))}})()}
-function say(m){if(!/[?&]b3d/.test(location.search))return;const d=document.createElement('p');d.textContent=m;d.setAttribute('role','status');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#111;color:#fff;padding:6px 10px;font:14px monospace';document.body.appendChild(d)}
+ if(DOE&&typeof DOE.requestPermission==='function'){if(lead)lead.c.addEventListener('click',()=>DOE.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',tilt)}).catch(()=>{}),{once:true})}
+ else if(DOE&&matchMedia('(pointer: coarse)').matches)addEventListener('deviceorientation',tilt);
+ // draw only the bolts on screen
+ let raf=0;const io=new IntersectionObserver(es=>{for(const e of es){const it=items.find(i=>i.c===e.target);if(it)it.seen=e.isIntersecting}go()});
+ items.forEach(it=>io.observe(it.c));
+ const go=()=>{if(!raf&&!document.hidden&&items.some(i=>i.seen))raf=requestAnimationFrame(loop)};
+ document.addEventListener('visibilitychange',go);
+ const t0=performance.now();
+ function loop(now){raf=0;const t=(now-t0)/1000;rx+=(tx-rx)*.08;ry+=(ty-ry)*.08;let any=false;
+  for(const it of items){if(!it.seen)continue;any=true;const g=look[it.kind],p=+(it.sec&&it.sec.style.getPropertyValue('--p'))||0,q=t+it.ph;
+   for(const k in look)look[k].visible=look[k]===g;
+   g.rotation.set(rx+Math.sin(q*.9)*.08,ry+Math.sin(q*.6)*.25+p*2.4,Math.sin(q*.7)*.05);g.position.y=Math.sin(q*1.3)*2.5;
+   glint.position.set(-40+Math.sin(q*.8)*70,20+Math.cos(q*.6)*30,60);
+   R.render(S,C);it.x.clearRect(0,0,W,H);it.x.drawImage(R.domElement,0,0)}
+  if(any&&!document.hidden)raf=requestAnimationFrame(loop)}
+ go();say('3D on: '+items.length+' bolts');
+}catch(err){say('3D off: '+(err&&err.message||err))}})()}
 </script>
 </body>
 </html>
