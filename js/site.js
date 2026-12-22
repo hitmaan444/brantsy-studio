@@ -234,7 +234,7 @@
         '#br-privacy p{margin:0 0 12px;font-size:14px;max-width:none;opacity:1;color:#f6ecd6}#br-privacy a{color:#8fd0ff;font-weight:700}' +
         '#br-privacy .r{display:flex;gap:10px}#br-privacy button{flex:1 1 0;min-height:46px;border-radius:12px;border:2px solid #f6ecd6;font:800 16px/1 Archivo,system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;color:#111;box-shadow:3px 3px 0 #000}' +
         '#br-privacy button:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}#br-privacy [data-c=no]{background:#8fd0ff}#br-privacy [data-c=yes]{background:#f6ecd6}' +
-        '@media (min-width:700px){#br-privacy{right:auto;width:420px;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom))}}' +
+        '@media (min-width:700px){#br-privacy{left:auto;width:420px;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}}' +
         '@keyframes brpin{from{transform:translateY(24px);opacity:0}}@media (prefers-reduced-motion:reduce){#br-privacy{animation:none}}';
       document.head.appendChild(st);
     }
