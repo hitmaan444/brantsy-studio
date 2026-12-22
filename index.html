@@ -363,7 +363,7 @@ if(box&&!rm){(async()=>{try{
  const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
  R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputColorSpace=T.SRGBColorSpace;
  box.appendChild(R.domElement);
- const S=new T.Scene(),C=new T.PerspectiveCamera(30,3/4,1,400);C.position.set(0,0,150);
+ const S=new T.Scene(),C=new T.PerspectiveCamera(30,3/4,1,600);C.position.set(0,0,235);
  // the BRANTSY bolt outline (same as the flat SVG), centred
  const P=[[38,2],[6,56],[26,56],[16,98],[54,38],[33,38]],sh=new T.Shape();
  P.forEach(([x,y],i)=>i?sh.lineTo(x-30,50-y):sh.moveTo(x-30,50-y));sh.closePath();
