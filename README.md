@@ -2,7 +2,7 @@
 
 Source for studio.brantsy.com: scroll-animated "websites that move" for Tbilisi businesses.
 
-Live: https://hitmaan444.github.io/brantsy-studio/
+Live: https://studio.brantsy.com/ (the old hitmaan444.github.io/brantsy-studio/ address redirects)
 
 - `index.html` - studio site (lead form, live packages and portfolio, visit tracking)
 - `admin/` - admin panel: leads, orders, clients, payments, portfolio, packages, stats
