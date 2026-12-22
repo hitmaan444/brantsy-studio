@@ -304,9 +304,9 @@ footer{border-top:4px solid var(--ink);padding-block:26px;display:flex;flex-wrap
 </section>
 <footer class="band"><span>© 2026 BRANTSY Studio · Tbilisi</span><span><a href="privacy.html">Privacy</a> · <a href="#" data-consent>Cookie settings</a> · <a href="https://brantsy.com/">← BRANTSY</a></span></footer>
 
-<script src="js/config.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/site.js?v=10"></script>
+<script src="js/site.js?v=11"></script>
 <script>
 {
 const BR=window.BR||{ok:false,track(){},cfg:{}};
@@ -518,5 +518,6 @@ if(flat.length&&!rm){(async()=>{try{
  go();say('3D on: '+items.length+' bolts');
 }catch(err){say('3D off: '+(err&&err.message||err))}})()}
 </script>
+<script>/* Clean address: drop /index.html and ?lang once the page has read them */try{var u=new URL(location.href),c=0;if(/\/index\.html$/.test(u.pathname)){u.pathname=u.pathname.replace(/index\.html$/,'');c=1}if(u.searchParams.has('lang')){u.searchParams.delete('lang');c=1}if(c)history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}</script>
 </body>
 </html>

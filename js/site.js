@@ -249,16 +249,42 @@
     el.querySelector('[data-c="no"]').onclick = () => setConsent('no');
     document.body.appendChild(el);
   }
+  // Floating Telegram chat button (bottom right). Hidden while the cookie card is open.
+  function chatBtn() {
+    let ka = false; try { ka = (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka'; } catch (e) {}
+    if (!document.getElementById('br-chat-css')) {
+      const st = document.createElement('style');
+      st.id = 'br-chat-css';
+      st.textContent = '#br-chat{position:fixed;z-index:9998;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;height:54px;min-width:54px;padding:0 15px;box-sizing:border-box;justify-content:center;border-radius:999px;background:#8fd0ff;color:#111;border:2.5px solid #111;box-shadow:4px 4px 0 #111;text-decoration:none;font:800 15px/1 Archivo,system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;transition:transform .15s,box-shadow .15s}' +
+        '#br-chat:hover,#br-chat:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #111;outline:none}#br-chat:focus-visible{outline:3px solid #f6ecd6;outline-offset:3px}' +
+        '#br-chat svg{width:24px;height:24px;flex:none}#br-chat span{white-space:nowrap}' +
+        'body:has(> #br-privacy) #br-chat{display:none}' +
+        '@media (max-width:699px){#br-chat{padding:0;width:54px}#br-chat span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}footer{padding-right:max(84px,calc(70px + env(safe-area-inset-right)))!important}}';
+      document.head.appendChild(st);
+    }
+    let a = document.getElementById('br-chat');
+    if (!a) {
+      a = document.createElement('a');
+      a.id = 'br-chat';
+      a.href = C.telegram || 'https://t.me/Hitmaannnn';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute('data-track', 'telegram:chat');
+      document.body.appendChild(a);
+    }
+    a.setAttribute('aria-label', ka ? 'მომწერე Telegram-ზე' : 'Chat on Telegram');
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-1.2.5-1.2 1.4-.2 1.7l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5ZM8.4 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8.1 7.4-.3 3.4-1.7-4.9Z" fill="#111"/></svg><span>' + (ka ? 'მომწერე' : 'Chat') + '</span>';
+  }
   function startBanner() { if (consent !== 'yes' && consent !== 'no') banner(); }
   // Any element with data-consent (the footer "Cookie settings" link) opens the banner again
   document.addEventListener('click', e => {
     const t = e.target && e.target.closest && e.target.closest('[data-consent]');
     if (t) { e.preventDefault(); e.stopPropagation(); banner(); }
   }, true);
-  if (document.body) startBanner(); else addEventListener('DOMContentLoaded', startBanner);
+  if (document.body) { startBanner(); chatBtn(); } else addEventListener('DOMContentLoaded', () => { startBanner(); chatBtn(); });
 
   // Redraw the cookie pill in the new language when the visitor flips EN / KA
-  function relang() { const el = document.getElementById('br-privacy'); if (el) { el.remove(); banner(); } }
+  function relang() { const el = document.getElementById('br-privacy'); if (el) { el.remove(); banner(); } chatBtn(); }
   window.BR = { ok: !!db, db, track, sendLead, cfg: C, consent: () => consent, setConsent, banner, relang };
   if (debug) note('choice so far: ' + (consent === 'yes' ? 'accepted' : consent === 'no' ? 'declined, nothing is sent' : 'not answered yet, nothing sent until OK'));
   track('view', debug ? 'debug check' : document.title);
