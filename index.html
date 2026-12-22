@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BRANTSY Studio · Web design in Tbilisi · Websites that move</title>
-<meta name="description" content="I build scroll-animated websites for Tbilisi businesses: cafés, gyms, clinics and more. A one-page site starts from 400 ₾ and is ready in 1–2 days. Message me on Facebook.">
+<meta name="description" content="I build scroll-animated websites for Tbilisi businesses: cafés, gyms, clinics and more. A one-page site starts from 400 ₾ and is ready in 1–2 days. Find me on Facebook.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#d42a1c">
 <link rel="canonical" href="https://studio.brantsy.com/" id="canon">
@@ -33,7 +33,7 @@
 // Search engines: the Georgian version lives at ?lang=ka, with its own title, description and address.
 // brMeta() also runs when a visitor flips EN / ქარ, so the tab title follows the language.
 (function(){
- var EN={t:document.title,d:'I build scroll-animated websites for Tbilisi businesses: cafés, gyms, clinics and more. A one-page site starts from 400 ₾ and is ready in 1–2 days. Message me on Facebook.',ot:'BRANTSY Studio · Websites that move',od:'Scroll-animated websites for Tbilisi businesses. From 400 ₾, live in days, not months.',loc:'en_US'};
+ var EN={t:document.title,d:'I build scroll-animated websites for Tbilisi businesses: cafés, gyms, clinics and more. A one-page site starts from 400 ₾ and is ready in 1–2 days. Find me on Facebook.',ot:'BRANTSY Studio · Websites that move',od:'Scroll-animated websites for Tbilisi businesses. From 400 ₾, live in days, not months.',loc:'en_US'};
  var KA={t:'საიტის დამზადება თბილისში · BRANTSY Studio',d:'საიტის დამზადება და ვებგვერდის შექმნა თბილისის ბიზნესებისთვის: სქროლზე მოძრავი საიტები კაფეებისთვის, სპორტდარბაზებისთვის და კლინიკებისთვის. ერთგვერდიანი საიტი 400 ₾-დან, მზადაა 1–2 დღეში.',ot:'BRANTSY Studio · საიტები, რომლებიც მოძრაობს',od:'სქროლზე მოძრავი საიტები თბილისის ბიზნესებისთვის. 400 ₾-დან, მზადაა დღეებში და არა თვეებში.',loc:'ka_GE'};
  function set(sel,v){var e=document.querySelector(sel);if(e)e.setAttribute('content',v)}
  window.brMeta=function(l){var m=l==='ka'?KA:EN;document.title=m.t;set('meta[name=description]',m.d);set('meta[property="og:title"]',m.ot);set('meta[name="twitter:title"]',m.ot);set('meta[property="og:description"]',m.od);set('meta[name="twitter:description"]',m.od);set('meta[property="og:locale"]',m.loc);set('meta[property="og:locale:alternate"]',l==='ka'?'en_US':'ka_GE')};
@@ -103,7 +103,7 @@ a{color:inherit}
   <a class="logo" href="https://brantsy.com/" aria-label="BRANTSY home"><b class="mk">BRANTSY</b><span class="tape">STUDIO</span></a>
   <nav><a href="#work">My sites</a><a href="#packages">Prices</a><a href="#contact">Contact me</a></nav>
   <div id="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ka" aria-pressed="false" lang="ka">ქარ</button></div>
-  <a class="btn fb" href="#">Message me</a>
+  <a class="btn fb" href="#">Facebook</a>
 </header>
 
 <style>
@@ -300,7 +300,7 @@ footer{border-top:4px solid var(--ink);padding-block:26px;display:flex;flex-wrap
     <div class="w row"><button class="btn" type="submit" id="l-send">Send</button><span id="l-msg" role="status"></span></div>
   </form>
   <p class="or">or</p>
-  <a class="btn fb alt" href="#" data-track="facebook:contact">Message us on Facebook</a>
+  <a class="btn fb alt" href="#" data-track="facebook:contact">Find me on Facebook</a>
 </section>
 <footer class="band"><span>© 2026 BRANTSY Studio · Tbilisi</span><span><a href="privacy.html">Privacy</a> · <a href="#" data-consent>Cookie settings</a> · <a href="https://brantsy.com/">← BRANTSY</a></span></footer>
 
@@ -316,7 +316,7 @@ const GH='https://github.com/hitmaan444';
 // Work boxes are set here: the client site first, then one box per Facebook ad campaign,
 // each with the same cover as its reel. (The portfolio table in /admin is not used for now.)
 const demo=w=>w;
-document.querySelectorAll('.fb').forEach(a=>{a.href=MSG;if(!a.dataset.track)a.dataset.track='facebook:'+(a.closest('header')?'nav':'hero')});
+document.querySelectorAll('.fb').forEach(a=>{a.href=FB;if(!a.dataset.track)a.dataset.track='facebook:'+(a.closest('header')?'nav':'hero')});
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=(c,d)=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:d;
@@ -331,7 +331,7 @@ const KA={
  'Swipe for more →':'გადაფურცლე →','Concept = a demo site we made to show what your site could do.':'კონცეპტი = დემო საიტი, რომელიც გავაკეთე, რომ გაჩვენო, რისი გაკეთება შეუძლია შენს საიტს.',
  'Tell us about your business. We reply with a plan and a price.':'მომიყევი შენი ბიზნესის შესახებ. გიპასუხებ გეგმით და ფასით.',
  'Your name *':'შენი სახელი *','Business':'ბიზნესი','Phone':'ტელეფონი','Package':'პაკეტი','What do you need?':'რა გჭირდება?','Leave empty':'დატოვე ცარიელი',
- 'Send':'გაგზავნა','or':'ან','Message us on Facebook':'მომწერე Facebook-ზე','Not sure yet':'ჯერ არ ვიცი',
+ 'Send':'გაგზავნა','or':'ან','Message us on Facebook':'მომწერე Facebook-ზე','Find me on Facebook':'მიპოვე Facebook-ზე','Not sure yet':'ჯერ არ ვიცი',
  '© 2026 BRANTSY Studio · Tbilisi':'© 2026 BRANTSY Studio · თბილისი','Privacy':'კონფიდენციალურობა','Cookie settings':'ქუქი-ფაილები',
  'Previous site':'წინა საიტი','Next site':'შემდეგი საიტი',
  'CLIENT':'კლიენტი','CONCEPT':'კონცეპტი','Irakli Japaridze':'ირაკლი ჯაფარიძე','Your Café':'შენი კაფე','Your Gym':'შენი დარბაზი','Your Clinic':'შენი კლინიკა','All sites':'ყველა საიტი',
