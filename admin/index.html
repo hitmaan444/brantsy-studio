@@ -339,11 +339,18 @@ function clickName(e){
  if(to.startsWith('/')){const [p,h]=to.split('#');dest=h?'goes to '+(SECTIONS[h]||h):(pageName(p)===pageName(e.page)?'':'opens '+pageName(p))}
  else if(to){const hp=to.indexOf('/'),h=hp<0?to:to.slice(0,hp);dest='opens '+(h==='hitmaan444.github.io'?pageName(to.slice(hp)):h==='studio.brantsy.com'?pageName('/brantsy-studio'+to.slice(hp)):(h==='brantsy.com'||h==='www.brantsy.com')?pageName('/brantsy'+to.slice(hp)):hostName(h))}
  return '“'+(text||'button')+'”'+(dest?' → '+dest:'')+where}
+// Paid ads carry utm_medium=paid (or cpc, ads…), or a utm_campaign on a Facebook/Instagram link.
+// Meta adds fbclid to every tapped link, ads and free posts alike, so fbclid alone means a free post or story.
+const PAID_MED=/^(paid|paid[_-]?social|paidsocial|cpc|ppc|cpm|ads?|sponsored)$/i,META_SRC=/^(facebook|fb|ig|instagram|meta)$/i;
+const metaApp=(e,host)=>/^(ig|instagram)$/i.test(e.utm_source||'')||/(^|\.)instagram\.com$/.test(host(e.referrer)||'')||/Instagram/.test(e.browser||'')?'Instagram':'Facebook';
 function srcName(e,host){
- if(e.utm_source){const s=/^(facebook|fb|ig|instagram)$/i.test(e.utm_source)?(/^(ig|instagram)$/i.test(e.utm_source)?'Instagram':'Facebook')+' ad':e.utm_source+' link';
-  return s+(e.utm_campaign?' · '+e.utm_campaign:'')+(e.utm_content?' · '+e.utm_content:'')}
- const h=host(e.referrer);if(!h)return 'Direct (typed the address or saved link)';
- const n=hostName(h);return n==='your own sites'?'From your other site':n}
+ const s=e.utm_source||'',meta=META_SRC.test(s),tail=(e.utm_campaign?' · '+e.utm_campaign:'')+(e.utm_content?' · '+e.utm_content:'');
+ if(PAID_MED.test(e.utm_medium||'')||(meta&&!e.utm_medium&&e.utm_campaign))return (meta?metaApp(e,host):s||'Other')+' ad (paid)'+tail;
+ if(meta)return metaApp(e,host)+' post or story (free)'+tail;
+ if(s)return s+' link'+tail;
+ const h=host(e.referrer);
+ if(!h){if(/^(Instagram|Facebook|Messenger) app$/.test(e.browser||''))return e.browser.replace(/ app$/,'').replace('Messenger','Facebook')+' post or story (free)';return 'Direct (typed the address or saved link)'}
+ const n=hostName(h);if(n==='Instagram'||n==='Facebook')return n+' post or story (free)';return n==='your own sites'?'From your other site':n}
 const langName=l=>{if(!l)return '';try{const[a,b]=l.split('-');const n=LN?LN.of(a):a;let r=b&&RN?RN.of(b.toUpperCase()):'';return n+(r?' ('+r+')':'')}catch(e){return l}};
 const screenName=e=>{const s=e.screen;if(!s)return '';const m=s.match(/^(\d+)x(\d+)/);if(!m)return s;const d={mobile:'phone',tablet:'tablet',desktop:'computer'}[e.device];return m[1]+' × '+m[2]+(d?' · '+d:'')};
 const deviceName=e=>{const d={mobile:'Phone',tablet:'Tablet',desktop:'Computer'}[e.device]||'';return e.model&&!['Phone','Computer'].includes(e.model)?e.model+(d&&!/iPhone|iPad|Mac|PC|Chromebook/.test(e.model)?' ('+d.toLowerCase()+')':''):d};
@@ -354,7 +361,7 @@ const siteOf=p=>/^\/brantsy-studio(\/|$)/.test(p||'')?'studio':'main';
 const leadSite=l=>/studio\.brantsy\.com|\/brantsy-studio/.test(l.source||'')?'studio':'main';
 const codeOf=e=>e.country||TZC[e.tz]||'';
 const isContactTap=e=>/^(telegram|facebook|messenger):/.test(e.label||'')||/→ (t\.me|m\.me|(www\.|m\.|web\.)?facebook\.com)/.test(e.label||'');
-const isFbSource=s=>/^Facebook/.test(s);
+const isFbSource=s=>/^(Facebook|Instagram) /.test(s),isPaidSource=s=>/ \(paid\)/.test(s);
 const num=n=>(+n||0).toLocaleString('en-US');
 const pctOf=(n,d)=>d?Math.round(n/d*100):0;
 try{const v=JSON.parse(localStorage.getItem('br_stats')||'{}');if([1,7,30,90].includes(v.range))S.range=v.range;if(SITES[v.site])S.site=v.site}catch(e){}
@@ -382,7 +389,7 @@ function summarize(ev,leads,site){
  const views=ev.filter(e=>e.type==='view'),clicks=ev.filter(e=>e.type==='click');
  const L=leads.filter(l=>site==='all'||leadSite(l)===site);
  return{ev,vis,views,clicks,leads:L,
-  fb:vis.filter(v=>isFbSource(v.src)).length,
+  fb:vis.filter(v=>isFbSource(v.src)).length,paid:vis.filter(v=>isPaidSource(v.src)).length,
   contact:clicks.filter(isContactTap).length}}
 
 // A small up/down note against the period before
@@ -483,11 +490,11 @@ async function stats(){
   <td data-l="Taps">${v.clicks}${v.contact?` <span class="sb hot">${v.contact} Telegram/Facebook</span>`:''}${v.lead?' <span class="sb hot">sent form</span>':''}</td></tr>`}).join('');
 
  app.innerHTML=bar+`
- <p class="lead-in">${nV?`${r===1?'Today':'In the last '+r+' days'}, <b>${num(nV)} ${nV===1?'person':'people'}</b> visited ${esc(where)}. <b>${num(A.fb)}</b> came from Facebook, <b>${num(A.contact)}</b> tapped Telegram or Facebook, and <b>${num(A.leads.length)}</b> sent the contact form.`:`No visits to ${esc(where)} ${rangeName(r)} yet.`}</p>
+ <p class="lead-in">${nV?`${r===1?'Today':'In the last '+r+' days'}, <b>${num(nV)} ${nV===1?'person':'people'}</b> visited ${esc(where)}. <b>${num(A.fb)}</b> came from Facebook or Instagram (<b>${num(A.paid)}</b> from paid ads), <b>${num(A.contact)}</b> tapped Telegram or Facebook, and <b>${num(A.leads.length)}</b> sent the contact form.`:`No visits to ${esc(where)} ${rangeName(r)} yet.`}</p>
  <div class="kpis">
   ${kpi(nV,P.vis.length,'Visitors','People who opened the site. One person in one browser tab counts once.')}
   ${kpi(A.views.length,P.views.length,'Pages opened','Every page load, so one visitor can open several.')}
-  ${kpi(A.fb,P.fb,'From Facebook',`Visitors who came from a Facebook ad or link${nV?`: <b>${pctOf(A.fb,nV)}%</b> of all visitors`:''}.`)}
+  ${kpi(A.fb,P.fb,'From Facebook & Instagram',`Visitors from your posts, stories and paid ads there (<b>${num(A.paid)}</b> paid)${nV?`: <b>${pctOf(A.fb,nV)}%</b> of all visitors`:''}.`)}
   ${kpi(A.contact,P.contact,'Telegram & Facebook taps','Taps on the Telegram chat button or a Facebook button.')}
   ${kpi(A.leads.length,P.leads.length,'Contact forms sent','Messages sent with the form. These are in the Leads tab.',1)}
  </div>
@@ -495,7 +502,7 @@ async function stats(){
  ${panel(r===1?'Visitors today, by hour':'Visitors per day',both?'Each bar is one '+(r===1?'hour':'day')+', split by site (colours in the key under the chart). Hover or tap a bar for the numbers.':'Each bar is one '+(r===1?'hour':'day')+'. Hover or tap a bar for the number.',nV?chart:'<p class="mute">No visits yet.</p>','wide')}
  ${panel('Where visitors are','Each country is coloured by how many visitors it had. The bigger the dot, the more visitors.',`<div class="mapwrap">${worldMap(byCode,nV-unknown)}<div>${ranked(ctry,nV-unknown,'No countries yet.',10)}<p class="mute small">Shares are out of the ${num(nV-unknown)} visitor${nV-unknown===1?'':'s'} with a known country. ${guessed?`${guessed} guessed from the visitor's time zone. `:''}${unknown?`${unknown} more had no country, mostly visits from before Dec 22, when countries started being saved.`:''}</p></div></div>`,'wide')}
  <div class="grid2">
-  ${panel('How visitors came','What brought each visitor: a Facebook ad, a link on another site, or the address typed in.',ranked(tally(vis,v=>v.src),nV,'No visits yet.'))}
+  ${panel('How visitors came','What brought each visitor: a paid ad, a free Facebook or Instagram post or story, a link on another site, or the address typed in.',ranked(tally(vis,v=>v.src),nV,'No visits yet.'))}
   ${panel('How far visitors went','Out of everyone who opened the site, how many took each next step.',nV?funnel:'<p class="mute">No visits yet.</p>')}
   ${panel('Phone or computer','What visitors used to open the site.',devT?split+`<h4>Most common devices</h4>`+ranked(tally(firsts,deviceName),nV,'',5):'<p class="mute">Shows once new visits come in.</p>')}
   ${panel('What they tapped','The links and buttons tapped most. “→” shows where the tap took them.',ranked(tally(A.clicks,clickName),A.clicks.length,'No taps yet.'))}
@@ -508,7 +515,7 @@ async function stats(){
   ${panel('Languages','The language their phone or computer is set to.',ranked(tally(firsts,e=>langName(e.lang)),nV,'Shows once new visits come in.'))}
  </div></details>
  ${panel('Latest visitors','Newest first. Each row is one person, with the site they were on.',recent.length?`<div class="vtw"><table class="vt"><thead><tr><th>When</th><th>Site</th><th>Country</th><th>Came from</th><th>Device</th><th>Pages</th><th>Time</th><th>Scrolled</th><th>Taps</th></tr></thead><tbody>${rows}</tbody></table></div>${recent.length>S.shown?`<button class="s" id="more">Show ${Math.min(25,recent.length-S.shown)} more (${recent.length-S.shown} left)</button>`:''}`:'<p class="mute">No visits yet.</p>','wide')}
- <p class="mute small">Only visitors who tapped Accept on the privacy card are counted, so the real number of visitors can be higher. Contact forms are counted from the form itself. Tip: add <code>?utm_source=facebook&amp;utm_campaign=reel1</code> to each Facebook ad link, and “How visitors came” shows which ad brought each person.</p>`;
+ <p class="mute small">Only visitors who tapped Accept on the privacy card are counted, so the real number of visitors can be higher. Contact forms are counted from the form itself. Tip: add <code>?utm_source=facebook&amp;utm_medium=paid&amp;utm_campaign=reel1</code> to each paid ad link (<code>utm_source=instagram</code> for Instagram ads), and “How visitors came” shows it as a paid ad and which ad brought each person. Links in free posts, stories and bios need nothing: they show as “post or story (free)”.</p>`;
  wire();wireMap(byCode,nV-unknown);
  const mb=$('more');if(mb)mb.onclick=()=>{S.shown+=25;draw()};
  }}

@@ -30,12 +30,13 @@
   const allowed = () => consent === 'yes';
   const pending = [];
 
-  // Where the visitor came from (Facebook ads add utm_* or fbclid to the link)
+  // Where the visitor came from. Paid ad links carry utm_* (utm_medium=paid). Meta adds fbclid to every tapped link,
+  // free posts and stories too, so fbclid alone is logged as a free Instagram or Facebook visit (no medium, no campaign).
   let utm = {};
   try { utm = JSON.parse(ss.get('br_utm') || '{}') || {}; } catch (e) { utm = {}; }
   if (q.get('utm_source') || q.get('utm_campaign') || q.get('fbclid')) {
     utm = {
-      s: cut(q.get('utm_source') || (q.get('fbclid') ? 'facebook' : ''), 100),
+      s: cut(q.get('utm_source') || (q.get('fbclid') ? (/instagram/i.test(document.referrer + ' ' + navigator.userAgent) ? 'instagram' : 'facebook') : ''), 100),
       c: cut(q.get('utm_campaign'), 100),
       m: cut(q.get('utm_medium'), 100),
       t: cut(q.get('utm_content'), 100)
