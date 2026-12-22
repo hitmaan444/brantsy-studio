@@ -277,7 +277,7 @@
     if (!a) {
       a = document.createElement('a');
       a.id = 'br-chat';
-      a.href = C.telegram || 'https://t.me/Hitmaannnn';
+      a.href = C.telegram || 'https://t.me/Brantsy4';
       a.target = '_blank';
       a.rel = 'noopener';
       a.setAttribute('data-track', 'telegram:chat');
