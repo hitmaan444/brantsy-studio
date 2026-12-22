@@ -19,7 +19,13 @@
   const q = new URLSearchParams(location.search);
   const debug = q.has('trk');
   // Visitor's choice from the cookie banner: 'yes', 'no' or null (not answered yet). Shared by every page on this address.
-  let consent = ls.get('br_consent');
+  // The choice is also kept in a cookie for every *.brantsy.com address, so brantsy.com and studio.brantsy.com ask only once
+  const shared = /(^|\.)brantsy\.com$/.test(location.hostname);
+  const ckGet = () => { const m = document.cookie.match(/(?:^|; )br_consent=(yes|no)/); return m ? m[1] : null; };
+  const ckSet = v => { if (shared) try { document.cookie = 'br_consent=' + v + '; domain=brantsy.com; path=/; max-age=31536000; SameSite=Lax; Secure'; } catch (e) {} };
+  let consent = ls.get('br_consent') || (shared ? ckGet() : null);
+  if (consent && shared && !ckGet()) ckSet(consent);
+  if (consent && !ls.get('br_consent')) ls.set('br_consent', consent);
   // Nothing is sent until the visitor taps Accept; until then events wait here, and Decline throws them away.
   const allowed = () => consent === 'yes';
   const pending = [];
@@ -202,24 +208,43 @@
 
   // ── Cookie banner: Accept or Decline. Decline stops all counting on this browser. ──
   function setConsent(v) {
-    consent = v; ls.set('br_consent', v);
+    consent = v; ls.set('br_consent', v); ckSet(v);
     if (v === 'no') { pending.length = 0; try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
     else { const q2 = pending.splice(0); for (const a of q2) track(a[0], a[1], a[2]); }
     const el = document.getElementById('br-privacy'); if (el) el.remove();
     note('choice: ' + (v === 'yes' ? 'accepted' : 'declined'));
   }
+  // Shown straight away on a first visit: a clear card with two equal buttons, Decline and Accept.
+  // The site stays usable behind it; nothing is counted until Accept.
   function banner() {
     if (document.getElementById('br-privacy')) return;
+    let ka = false; try { ka = (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka'; } catch (e) {}
+    const T = ka ? {
+      h: 'ქუქი-ფაილები?', p: 'ვიზიტებს ანონიმურად ვითვლით, სახელების გარეშე, რომ გავიგოთ, რომელი გვერდი და რეკლამა მუშაობს. თქვენი თანხმობის გარეშე არაფერი ითვლება.',
+      more: 'კონფიდენციალურობა', no: 'უარი', yes: 'ვეთანხმები', label: 'ქუქი-ფაილები და ვიზიტების სტატისტიკა'
+    } : {
+      h: 'Cookies?', p: 'We count visits anonymously, with no names, to see which pages and ads work. Nothing is counted unless you accept.',
+      more: 'Privacy', no: 'Decline', yes: 'Accept', label: 'Cookies and visit stats'
+    };
+    if (!document.getElementById('br-privacy-css')) {
+      const st = document.createElement('style');
+      st.id = 'br-privacy-css';
+      st.textContent = '#br-privacy{position:fixed;z-index:9999;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;background:#111;color:#f6ecd6;border:2px solid #f6ecd6;border-radius:16px;box-shadow:5px 5px 0 #8fd0ff;padding:14px 16px 16px;font:14px/1.45 Archivo,system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;text-align:left;animation:brpin .35s ease-out both}' +
+        '#br-privacy h2{margin:0 0 4px;font:400 24px/1.1 "Permanent Marker","Marker Felt",cursive;color:#f6ecd6;letter-spacing:.01em;transform:none;text-shadow:none;-webkit-text-stroke:0}' +
+        '#br-privacy p{margin:0 0 12px;font-size:14px;max-width:none;opacity:1;color:#f6ecd6}#br-privacy a{color:#8fd0ff;font-weight:700}' +
+        '#br-privacy .r{display:flex;gap:10px}#br-privacy button{flex:1 1 0;min-height:46px;border-radius:12px;border:2px solid #f6ecd6;font:800 16px/1 Archivo,system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;color:#111;box-shadow:3px 3px 0 #000}' +
+        '#br-privacy button:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}#br-privacy [data-c=no]{background:#8fd0ff}#br-privacy [data-c=yes]{background:#f6ecd6}' +
+        '@media (min-width:700px){#br-privacy{right:auto;width:420px;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom))}}' +
+        '@keyframes brpin{from{transform:translateY(24px);opacity:0}}@media (prefers-reduced-motion:reduce){#br-privacy{animation:none}}';
+      document.head.appendChild(st);
+    }
     const el = document.createElement('div');
     el.id = 'br-privacy';
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', 'Cookies and visit stats');
-    el.style.cssText = 'position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:9999;max-width:calc(100vw - 20px);box-sizing:border-box;background:#111;color:#f6ecd6;font:12px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;padding:5px 5px 5px 12px;border:1.5px solid #f6ecd6;border-radius:999px;box-shadow:2px 2px 0 #8fd0ff;display:flex;gap:6px;align-items:center;white-space:nowrap';
-    const btn = 'font:700 12px system-ui,-apple-system,sans-serif;border-radius:999px;padding:5px 10px;cursor:pointer;border:1.5px solid #f6ecd6;line-height:1.1';
-    // English or Georgian, following the site's language switch (key brantsy_lang)
-    let ka = false; try { ka = localStorage.getItem('brantsy_lang') === 'ka'; } catch (e) {}
-    el.innerHTML = '<a href="privacy.html" style="color:#f6ecd6;text-decoration:none" title="' + (ka ? 'რას ვითვლი' : 'What is counted') + '">🍪 ' + (ka ? 'ქუქი-ფაილები?' : 'Cookies?') + '</a>' +
-      '<button type="button" data-c="no" style="' + btn + ';background:transparent;color:#f6ecd6">' + (ka ? 'არა' : 'No') + '</button><button type="button" data-c="yes" style="' + btn + ';background:#f6ecd6;color:#111">OK</button>';
+    el.setAttribute('aria-labelledby', 'br-privacy-h');
+    el.setAttribute('aria-describedby', 'br-privacy-p');
+    el.innerHTML = '<h2 id="br-privacy-h">' + T.h + '</h2><p id="br-privacy-p">' + T.p + ' <a href="privacy.html">' + T.more + '</a></p>' +
+      '<div class="r"><button type="button" data-c="no">' + T.no + '</button><button type="button" data-c="yes">' + T.yes + '</button></div>';
     el.querySelector('[data-c="yes"]').onclick = () => setConsent('yes');
     el.querySelector('[data-c="no"]').onclick = () => setConsent('no');
     document.body.appendChild(el);
