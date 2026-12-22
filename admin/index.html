@@ -104,6 +104,7 @@ main{padding-block:22px 60px;max-width:1240px}
 :root:not([data-theme=light]) .seg button[aria-pressed=true]{background:light-dark(#111,#f6ecd6);color:light-dark(#f6ecd6,#111)}
 .lead-in{font-size:18px;line-height:1.45;margin:0 0 16px;max-width:72ch}
 .kpi .kl{display:block;font-weight:800;color:var(--ink);font-size:14px}
+.kpi p b{font:inherit;font-weight:800;display:inline}
 .kpi p{margin:6px 0 0;font-size:13px;line-height:1.35;color:var(--mute)}
 .kpi em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--mute)}
 .kpi em.up{color:var(--good)}.kpi em.down{color:var(--red)}
@@ -385,7 +386,7 @@ function summarize(ev,leads,site){
 
 // A small up/down note against the period before
 function delta(now,before,r){if(!now&&!before)return '';const d=now-before;
- if(!before)return `<em class="dl up">New: none ${prevName(r)}</em>`;
+ if(!before)return `<em class="dl up">Up from 0 ${prevName(r)}</em>`;
  if(!d)return `<em class="dl">Same as ${prevName(r)}</em>`;
  const p=Math.round(Math.abs(d)/before*100);
  return `<em class="dl ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${num(Math.abs(d))} (${p}%) vs ${prevName(r)}</em>`}
@@ -406,12 +407,12 @@ function worldMap(byCode,total){
  const shade=n=>n?`fill:color-mix(in srgb,var(--red) ${Math.round(25+75*Math.log(1+n)/Math.log(1+mx))}%,var(--land))`:'';
  const paths=Object.entries(W.s).map(([c,d])=>`<path d="${d}" data-c="${c}" style="${shade(byCode[c]||0)}"${byCode[c]?' class="on"':''}/>`).join('');
  const dots=Object.entries(byCode).filter(([c])=>W.p[c]).sort((a,b)=>b[1]-a[1]).map(([c,n])=>{const[x,y]=W.p[c];return `<circle cx="${x}" cy="${y}" r="${(4+14*Math.sqrt(n/mx)).toFixed(1)}" data-c="${c}"/>`}).join('');
- return `<div class="map"><svg viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="World map of visitor countries">${paths}<g class="dots">${dots}</g></svg><div class="tip" hidden></div></div>
- <div class="legend"><span>Fewer</span><i></i><span>More visitors</span><span class="mute">Hover or tap a country</span></div>`}
+ return `<div><div class="map"><svg viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="World map of visitor countries">${paths}<g class="dots">${dots}</g></svg><div class="tip" hidden></div></div>
+ <div class="legend"><span>Fewer</span><i></i><span>More visitors</span><span class="mute">Hover or tap a country</span></div></div>`}
 function wireMap(byCode,total){
  const box=app.querySelector('.map');if(!box)return;const tip=box.querySelector('.tip');
  const show=(el,ev)=>{const c=el.dataset.c,n=byCode[c]||0;
-  tip.innerHTML=`<b>${flag(c)}${esc(cname(c))}</b><br>${n?`${num(n)} visitor${n>1?'s':''} · ${pctOf(n,total)}% of all`:'No visitors'}`;
+  tip.innerHTML=`<b>${flag(c)}${esc(cname(c))}</b><br>${n?`${num(n)} visitor${n>1?'s':''} · ${pctOf(n,total)}% of visitors with a known country`:'No visitors'}`;
   tip.hidden=false;const r=box.getBoundingClientRect();let x=ev.clientX-r.left,y=ev.clientY-r.top;
   tip.style.left=Math.min(Math.max(x,70),r.width-70)+'px';tip.style.top=Math.max(y-12,40)+'px'};
  box.querySelectorAll('[data-c]').forEach(el=>{el.addEventListener('pointermove',e=>show(el,e));el.addEventListener('click',e=>{e.stopPropagation();show(el,e)})});
@@ -490,8 +491,8 @@ async function stats(){
   ${kpi(A.leads.length,P.leads.length,'Contact forms sent','Messages sent with the form. These are in the Leads tab.',1)}
  </div>
  <p class="facts">${[devT?`On a phone: <b>${pctOf(dev.mobile+dev.tablet,devT)}%</b>`:'',avgT!=null?`Average time on site: <b>${dur(avgT)}</b>`:'',avgS!=null?`Average scroll: <b>${Math.round(avgS)}%</b> of the page`:''].filter(Boolean).join('<span aria-hidden="true"> · </span>')}</p>
- ${panel(r===1?'Visitors today, by hour':'Visitors per day',both?'Each bar is one '+(r===1?'hour':'day')+'. Red is the main BRANTSY page, dark is the studio site. Hover or tap a bar for the numbers.':'Each bar is one '+(r===1?'hour':'day')+'. Hover or tap a bar for the number.',nV?chart:'<p class="mute">No visits yet.</p>','wide')}
- ${panel('Where visitors are','Each country is coloured by how many visitors it had. The bigger the dot, the more visitors.',`<div class="mapwrap">${worldMap(byCode,nV)}<div>${ranked(ctry,nV,'No countries yet.',10)}${guessed||unknown?`<p class="mute small">${guessed?`${guessed} guessed from the visitor's time zone. `:''}${unknown?`${unknown} with no country, mostly visits from before Dec 22.`:''}</p>`:''}</div></div>`,'wide')}
+ ${panel(r===1?'Visitors today, by hour':'Visitors per day',both?'Each bar is one '+(r===1?'hour':'day')+', split by site (colours in the key under the chart). Hover or tap a bar for the numbers.':'Each bar is one '+(r===1?'hour':'day')+'. Hover or tap a bar for the number.',nV?chart:'<p class="mute">No visits yet.</p>','wide')}
+ ${panel('Where visitors are','Each country is coloured by how many visitors it had. The bigger the dot, the more visitors.',`<div class="mapwrap">${worldMap(byCode,nV-unknown)}<div>${ranked(ctry,nV-unknown,'No countries yet.',10)}<p class="mute small">Shares are out of the ${num(nV-unknown)} visitor${nV-unknown===1?'':'s'} with a known country. ${guessed?`${guessed} guessed from the visitor's time zone. `:''}${unknown?`${unknown} more had no country, mostly visits from before Dec 22, when countries started being saved.`:''}</p></div></div>`,'wide')}
  <div class="grid2">
   ${panel('How visitors came','What brought each visitor: a Facebook ad, a link on another site, or the address typed in.',ranked(tally(vis,v=>v.src),nV,'No visits yet.'))}
   ${panel('How far visitors went','Out of everyone who opened the site, how many took each next step.',nV?funnel:'<p class="mute">No visits yet.</p>')}
@@ -507,7 +508,7 @@ async function stats(){
  </div></details>
  ${panel('Latest visitors','Newest first. Each row is one person, with the site they were on.',recent.length?`<div class="vtw"><table class="vt"><thead><tr><th>When</th><th>Site</th><th>Country</th><th>Came from</th><th>Device</th><th>Pages</th><th>Time</th><th>Scrolled</th><th>Taps</th></tr></thead><tbody>${rows}</tbody></table></div>${recent.length>S.shown?`<button class="s" id="more">Show ${Math.min(25,recent.length-S.shown)} more (${recent.length-S.shown} left)</button>`:''}`:'<p class="mute">No visits yet.</p>','wide')}
  <p class="mute small">Only visitors who tapped Accept on the privacy card are counted, so the real number of visitors can be higher. Contact forms are counted from the form itself. Tip: add <code>?utm_source=facebook&amp;utm_campaign=reel1</code> to each Facebook ad link, and “How visitors came” shows which ad brought each person.</p>`;
- wire();wireMap(byCode,nV);
+ wire();wireMap(byCode,nV-unknown);
  const mb=$('more');if(mb)mb.onclick=()=>{S.shown+=25;draw()};
  }}
 
