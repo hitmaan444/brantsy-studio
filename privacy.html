@@ -61,7 +61,7 @@ button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padd
 <p>Like most websites, these pages also load fonts from Google Fonts and code from jsDelivr. Those services see your connection when your browser fetches the files.</p>
 
 <h2>Your choice</h2>
-<p>Nothing is counted until you tap <b>OK</b> on the small Cookies? button in the corner, or <b>Accept counting</b> above. To say no, tap <b>No</b> there, <b>Decline counting</b> above, or <b>Cookie settings</b> at the bottom of either site. After that, nothing about your visits is sent. The contact form still works.</p>
+<p>Nothing is counted until you tap <b>Accept</b> on the Cookies? card that shows on your first visit, or <b>Accept counting</b> above. To say no, tap <b>Decline</b> there, <b>Decline counting</b> above, or <b>Cookie settings</b> at the bottom of either site. Your choice counts for both sites. After that, nothing about your visits is sent. The contact form still works.</p>
 
 <h2>Questions</h2>
 <p>Write to BRANTSY Studio on Facebook.</p>
@@ -95,7 +95,7 @@ button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padd
 <p>ვიზიტების ჩანაწერები და საკონტაქტო ფორმის შეტყობინებები ინახება Supabase-ის მონაცემთა ბაზაში. მათი წაკითხვა მხოლოდ საიტის მფლობელს შეუძლია, სისტემაში შესვლის შემდეგ.</p>
 <p>როგორც საიტების უმეტესობა, ეს გვერდებიც შრიფტებს Google Fonts-იდან და კოდს jsDelivr-იდან ტვირთავს. ეს სერვისები ხედავენ შენს კავშირს, როცა ბრაუზერი ფაილებს იღებს.</p>
 <h2>შენი არჩევანი</h2>
-<p>სანამ კუთხეში პატარა ღილაკზე „ქუქი-ფაილები?“ <b>OK</b>-ს ან ზემოთ <b>დათვლაზე თანხმობას</b> არ დააჭერ, არაფერი ითვლება. უარის სათქმელად დააჭირე <b>არა</b>-ს იქ, ზემოთ <b>დათვლაზე უარს</b> ან <b>ქუქი-ფაილებს</b> რომელიმე საიტის ბოლოში. ამის შემდეგ შენი ვიზიტების შესახებ არაფერი იგზავნება. საკონტაქტო ფორმა მაინც მუშაობს.</p>
+<p>სანამ პირველი ვიზიტისას გამოჩენილ ბარათზე „ქუქი-ფაილები?“ <b>ვეთანხმები</b>-ს ან ზემოთ <b>დათვლაზე თანხმობას</b> არ დააჭერ, არაფერი ითვლება. უარის სათქმელად დააჭირე <b>უარი</b>-ს იქ, ზემოთ <b>დათვლაზე უარს</b> ან <b>ქუქი-ფაილებს</b> რომელიმე საიტის ბოლოში. შენი არჩევანი ორივე საიტზე მოქმედებს. ამის შემდეგ შენი ვიზიტების შესახებ არაფერი იგზავნება. საკონტაქტო ფორმა მაინც მუშაობს.</p>
 <h2>კითხვები</h2>
 <p>მომწერე BRANTSY Studio-ს Facebook-ზე.</p>
 <p class="k"><a href="./">← დაბრუნება BRANTSY Studio-ზე</a> · განახლდა 2026 წლის 22 დეკემბერს</p>
@@ -113,7 +113,7 @@ button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padd
   document.querySelectorAll('[data-l]').forEach(e=>e.hidden=e.dataset.l!==L);
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L))};
  document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{L=b.dataset.lang;try{localStorage.setItem('brantsy_lang',L)}catch(e){}show()});
- document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('br_consent',b.dataset.c);if(b.dataset.c==='no'){sessionStorage.removeItem('br_sid');sessionStorage.removeItem('br_utm')}}catch(e){}show()});
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('br_consent',b.dataset.c);if(/(^|\.)brantsy\.com$/.test(location.hostname))document.cookie='br_consent='+b.dataset.c+'; domain=brantsy.com; path=/; max-age=31536000; SameSite=Lax; Secure';if(b.dataset.c==='no'){sessionStorage.removeItem('br_sid');sessionStorage.removeItem('br_utm')}}catch(e){}show()});
  show();
 })();
 </script>
