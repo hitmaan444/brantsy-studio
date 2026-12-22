@@ -37,7 +37,7 @@
  var KA={t:'საიტის დამზადება თბილისში · BRANTSY Studio',d:'საიტის დამზადება და ვებგვერდის შექმნა თბილისის ბიზნესებისთვის: სქროლზე მოძრავი საიტები კაფეებისთვის, სპორტდარბაზებისთვის და კლინიკებისთვის. ერთგვერდიანი საიტი 400 ₾-დან, მზადაა 1–2 დღეში.',ot:'BRANTSY Studio · საიტები, რომლებიც მოძრაობს',od:'სქროლზე მოძრავი საიტები თბილისის ბიზნესებისთვის. 400 ₾-დან, მზადაა დღეებში და არა თვეებში.',loc:'ka_GE'};
  function set(sel,v){var e=document.querySelector(sel);if(e)e.setAttribute('content',v)}
  window.brMeta=function(l){var m=l==='ka'?KA:EN;document.title=m.t;set('meta[name=description]',m.d);set('meta[property="og:title"]',m.ot);set('meta[name="twitter:title"]',m.ot);set('meta[property="og:description"]',m.od);set('meta[name="twitter:description"]',m.od);set('meta[property="og:locale"]',m.loc);set('meta[property="og:locale:alternate"]',l==='ka'?'en_US':'ka_GE')};
- var q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
+ var q=null;try{q=new URLSearchParams(location.search).get('lang');if(q==='ka'||q==='en')localStorage.setItem('brantsy_lang',q)}catch(e){}
  if(q==='ka'){document.documentElement.lang='ka';var c=document.getElementById('canon');c.href='https://studio.brantsy.com/?lang=ka';set('meta[property="og:url"]',c.href);brMeta('ka')}
 })();
 </script>
