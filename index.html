@@ -90,13 +90,18 @@ a{color:inherit}
 .feed .c5 b{font-family:var(--mark);background:var(--ink);color:var(--cream);box-shadow:1cqw 1cqw 0 var(--blue)}
 .phone small{position:absolute;bottom:-34px;left:-40px;right:-40px;text-align:center;font-size:13px;opacity:.9;white-space:nowrap}
 #hero .bolt.a{--w:clamp(56px,6vw,100px);left:46%;top:18%;transform:translateY(calc(var(--p,0)*-6vh)) rotate(calc(-14deg - var(--p,0)*30deg))}
+#b3d{position:absolute;left:calc(46% - 2vw);top:12%;width:clamp(110px,11vw,190px);aspect-ratio:3/4;transform:translateY(calc(var(--p,0)*-6vh));pointer-events:none;opacity:0;transition:opacity .6s}
+#b3d canvas{width:100%;height:100%;display:block}
+#b3d.on{opacity:1;pointer-events:auto;cursor:grab;touch-action:pan-y}
+#b3d.on~.bolt.a,.has3d #hero .bolt.a{visibility:hidden}
 #hero .bolt.b{--w:clamp(40px,4.5vw,76px);right:3%;bottom:10%;transform:rotate(calc(20deg + var(--p,0)*50deg))}
 #hero .bolt.c{--w:clamp(36px,3.6vw,60px);left:3%;bottom:9%;transform:rotate(calc(-20deg - var(--p,0)*40deg))}
 #hero .bolt.e{--w:clamp(44px,4.6vw,80px);right:4%;top:16%;transform:translateY(calc(var(--p,0)*-5vh)) rotate(calc(22deg + var(--p,0)*20deg))}
-@media(max-width:899px){#hero .bolt.c{bottom:4%;left:5%}#hero .bolt.e{top:auto;bottom:32%;right:5%}#hero .st{grid-template-columns:1fr;align-content:start;gap:40px;padding-top:100px;padding-bottom:72px}#hero h1{font-size:clamp(46px,12.5vw,84px)}#hero p{margin:14px 0 20px}.phone{width:min(230px,58vw);border-width:8px;border-radius:34px}.phone .scr{border-radius:26px}#hero .bolt.a{left:auto;right:6%;top:13%}#hero .bolt.b{bottom:4%}}
+@media(max-width:899px){#b3d{left:auto;right:2%;top:9%;width:clamp(96px,26vw,130px)}#hero .bolt.c{bottom:4%;left:5%}#hero .bolt.e{top:auto;bottom:32%;right:5%}#hero .st{grid-template-columns:1fr;align-content:start;gap:40px;padding-top:100px;padding-bottom:72px}#hero h1{font-size:clamp(46px,12.5vw,84px)}#hero p{margin:14px 0 20px}.phone{width:min(230px,58vw);border-width:8px;border-radius:34px}.phone .scr{border-radius:26px}#hero .bolt.a{left:auto;right:6%;top:13%}#hero .bolt.b{bottom:4%}}
 </style>
 <section id="hero" data-s="pin">
   <div class="st band">
+    <div id="b3d" aria-hidden="true"></div>
     <svg class="bolt a" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" transform="translate(4 4)"/><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#f6ecd6" stroke="#111" stroke-width="4" stroke-linejoin="round"/></svg>
     <svg class="bolt b" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#111"/></svg>
     <svg class="bolt c" viewBox="0 0 60 100" aria-hidden="true"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>
@@ -347,6 +352,55 @@ if(BR.ok){Promise.all([
   if(!rmq.matches){size();tick()}
  }).catch(()=>{})}
 }
+</script>
+<script type="module">
+// 3D lightning bolt in the hero: floats, catches the light, tilts with the mouse
+// (or with the phone when the visitor taps it and allows motion). Falls back to the flat bolt.
+const box=document.getElementById('b3d');
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(box&&!rm){(async()=>{try{
+ const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
+ const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+ R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputColorSpace=T.SRGBColorSpace;
+ box.appendChild(R.domElement);
+ const S=new T.Scene(),C=new T.PerspectiveCamera(30,3/4,1,400);C.position.set(0,0,150);
+ // the BRANTSY bolt outline (same as the flat SVG), centred
+ const P=[[38,2],[6,56],[26,56],[16,98],[54,38],[33,38]],sh=new T.Shape();
+ P.forEach(([x,y],i)=>i?sh.lineTo(x-30,50-y):sh.moveTo(x-30,50-y));sh.closePath();
+ const G=new T.ExtrudeGeometry(sh,{depth:9,bevelEnabled:true,bevelThickness:2.2,bevelSize:1.6,bevelSegments:3});G.center();
+ const g=new T.Group();S.add(g);
+ const cream=new T.MeshPhysicalMaterial({color:0xf6ecd6,roughness:.32,metalness:.05,clearcoat:1,clearcoatRoughness:.15,sheen:.4,sheenColor:0x8fd0ff});
+ const bolt=new T.Mesh(G,cream);g.add(bolt);
+ const ink=new T.Mesh(G,new T.MeshBasicMaterial({color:0x111111,side:T.BackSide}));ink.scale.setScalar(1.07);g.add(ink); // black outline
+ const echo=new T.Mesh(G,new T.MeshStandardMaterial({color:0x8fd0ff,roughness:.5}));echo.position.set(4,-5,-9);g.add(echo); // blue echo
+ S.add(new T.AmbientLight(0xffffff,.75));
+ const key=new T.DirectionalLight(0xffffff,2.2);key.position.set(40,60,90);S.add(key);
+ const glint=new T.PointLight(0x8fd0ff,900,0,1.6);glint.position.set(-40,20,60);S.add(glint);
+ const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(w&&h){R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}};
+ size();new ResizeObserver(size).observe(box);
+ // tilt targets: mouse on computers, motion or a finger drag on phones
+ let tx=0,ty=0,rx=0,ry=0;
+ addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){tx=(e.clientY/innerHeight-.5)*.9;ty=(e.clientX/innerWidth-.5)*1.3}},{passive:true});
+ let sx=0,sy=0;box.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+ box.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&e.buttons){ty=(e.clientX-sx)/60;tx=(e.clientY-sy)/80}},{passive:true});
+ const tilt=e=>{if(e.gamma==null)return;ty=Math.max(-1,Math.min(1,e.gamma/30));tx=Math.max(-.8,Math.min(.8,(e.beta-45)/40))};
+ const DOE=window.DeviceOrientationEvent;
+ if(DOE&&typeof DOE.requestPermission==='function'){ // iPhone: ask only when the visitor taps the bolt
+  box.addEventListener('click',()=>DOE.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',tilt)}).catch(()=>{}),{once:true});
+ }else if(DOE&&matchMedia('(pointer: coarse)').matches)addEventListener('deviceorientation',tilt);
+ // render only while the hero is on screen
+ let seen=true,raf=0;new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen&&!raf)raf=requestAnimationFrame(loop)}).observe(box);
+ const hero=document.getElementById('hero');let t0=performance.now();
+ function loop(now){raf=0;if(!seen||document.hidden)return;
+  const t=(now-t0)/1000,p=+hero.style.getPropertyValue('--p')||0;
+  rx+=(tx-rx)*.08;ry+=(ty-ry)*.08;
+  g.rotation.set(rx+Math.sin(t*.9)*.08,ry+Math.sin(t*.6)*.25+p*2.4,-.22+Math.sin(t*.7)*.05);
+  g.position.y=Math.sin(t*1.3)*2.5;
+  glint.position.x=-40+Math.sin(t*.8)*70;glint.position.y=20+Math.cos(t*.6)*30;
+  R.render(S,C);raf=requestAnimationFrame(loop)}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&seen&&!raf)raf=requestAnimationFrame(loop)});
+ raf=requestAnimationFrame(loop);box.classList.add('on');
+}catch(err){box.remove()}})()}
 </script>
 </body>
 </html>
