@@ -393,11 +393,11 @@ function summarize(ev,leads,site,firstSeen,from){
  const views=ev.filter(e=>e.type==='view'),clicks=ev.filter(e=>e.type==='click');
  const L=leads.filter(l=>site==='all'||leadSite(l)===site);
  // People: visits with the same visitor number are one person; older visits (before Dec 23) have none, so each counts as one
- const ppl=new Set(vis.map(v=>v.vid||'s:'+v.first.session));
+ 
  const vids=new Set(vis.map(v=>v.vid).filter(Boolean));
  const fk=site==='all'?'all':site;
  const fresh=[...vids].filter(id=>{const f=firstSeen[id];return !f||!f[fk]||f[fk]>=from}).length;
- return{ev,vis,views,clicks,leads:L,people:ppl.size,known:vids.size,fresh,old:vis.filter(v=>!v.vid).length,
+ return{ev,vis,views,clicks,leads:L,people:vids.size,known:vids.size,fresh,old:vis.filter(v=>!v.vid).length,
   fb:vis.filter(v=>isFbSource(v.src)).length,paid:vis.filter(v=>isPaidSource(v.src)).length,
   contact:clicks.filter(isContactTap).length,tg:clicks.filter(isTgTap).length,fbt:clicks.filter(isFbTap).length}}
 
@@ -503,9 +503,9 @@ async function stats(){
   <td data-l="Taps">${v.clicks}${v.tg?` <span class="sb hot">${v.tg} Telegram</span>`:''}${v.fbt?` <span class="sb hot">${v.fbt} Facebook</span>`:''}${v.lead?' <span class="sb hot">sent form</span>':''}</td></tr>`}).join('');
 
  app.innerHTML=bar+`
- <p class="lead-in">${nV?`${r===1?'Today':'In the last '+r+' days'}, <b>${num(A.people)} ${A.people===1?'person':'people'}</b> visited ${esc(where)} (<b>${num(nV)}</b> visit${nV===1?'':'s'}, <b>${num(A.views.length)}</b> pages opened). <b>${num(A.fb)}</b> came from Facebook or Instagram (<b>${num(A.paid)}</b> from paid ads), <b>${num(A.contact)}</b> taps on Telegram or Facebook (<b>${num(A.tg)}</b> Telegram, <b>${num(A.fbt)}</b> Facebook), and <b>${num(A.leads.length)}</b> sent the contact form.`:`No visits to ${esc(where)} ${rangeName(r)} yet.`}</p>
+ <p class="lead-in">${nV?`${r===1?'Today':'In the last '+r+' days'}, ${esc(where)} had <b>${num(nV)}</b> visit${nV===1?'':'s'} (<b>${num(A.views.length)}</b> pages opened) and <b>${num(A.people)}</b> unique visitor${A.people===1?'':'s'} since Dec 23. <b>${num(A.fb)}</b> came from Facebook or Instagram (<b>${num(A.paid)}</b> from paid ads), <b>${num(A.contact)}</b> taps on Telegram or Facebook (<b>${num(A.tg)}</b> Telegram, <b>${num(A.fbt)}</b> Facebook), and <b>${num(A.leads.length)}</b> sent the contact form.`:`No visits to ${esc(where)} ${rangeName(r)} yet.`}</p>
  <div class="kpis">
-  ${kpi(A.people,P.people,'Unique visitors',A.known?`Each person counted once, however often they came back. <b>${num(A.fresh)}</b> ${A.fresh===1?'was':'were'} here for the first time${A.known-A.fresh>0?`, <b>${num(A.known-A.fresh)}</b> had been here before`:''}.${A.old?` Visits from before Dec 23 count as one person each.`:''}`:`Each person counted once, however often they come back. The sites started recognising returning visitors on Dec 23, so until then each visit counts as one person.`)}
+  ${kpi(A.people,P.people,'Unique visitors',`Counted from Dec 23, when the sites started recognising returning visitors. Each person counts once, however often they come back${A.known&&A.known-A.fresh>0?`: <b>${num(A.fresh)}</b> new, <b>${num(A.known-A.fresh)}</b> had been here before`:''}.`)}
   ${kpi(nV,P.vis.length,'Visits','Each time someone opened the site in a browser tab. One person can visit several times.')}
   ${kpi(A.views.length,P.views.length,'Pages opened','Every page load, so one visit can open several.')}
   ${kpi(A.fb,P.fb,'From Facebook & Instagram',`Visitors from your posts, stories and paid ads there (<b>${num(A.paid)}</b> paid)${nV?`: <b>${pctOf(A.fb,nV)}%</b> of all visitors`:''}.`)}
