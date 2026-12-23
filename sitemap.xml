@@ -4,15 +4,6 @@
     <loc>https://studio.brantsy.com/</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://studio.brantsy.com/us/"/>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/?lang=ka"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/"/>
-  </url>
-  <url>
-    <loc>https://studio.brantsy.com/us/</loc>
-    <lastmod>2026-12-23</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://studio.brantsy.com/us/"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/?lang=ka"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/"/>
   </url>
@@ -20,7 +11,6 @@
     <loc>https://studio.brantsy.com/?lang=ka</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://studio.brantsy.com/us/"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/?lang=ka"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/"/>
   </url>
