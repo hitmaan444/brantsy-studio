@@ -321,6 +321,13 @@ const GH='https://github.com/hitmaan444';
 // each with the same cover as its reel. (The portfolio table in /admin is not used for now.)
 const demo=w=>w;
 document.querySelectorAll('.fb').forEach(a=>{a.href=a.classList.contains('msg')?MSG:FB;if(!a.dataset.track)a.dataset.track='facebook:'+(a.closest('header')?'nav':'hero')});
+// On phones, open the Messenger app straight away (m.me can land on the Facebook page in the browser);
+// if the app isn't there, fall back to the m.me chat link.
+const PAGE_ID=(MSG.match(/(\d{6,})/)||[])[1];
+if(PAGE_ID&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))document.querySelectorAll('.msg').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();let left=false;const off=()=>{left=true};document.addEventListener('visibilitychange',off,{once:true});window.addEventListener('pagehide',off,{once:true});
+  setTimeout(()=>{if(!left&&!document.hidden)location.href=MSG},1500);
+  location.href='fb-messenger://user-thread/'+PAGE_ID}));
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=(c,d)=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:d;
