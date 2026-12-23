@@ -8,6 +8,6 @@ window.BRANTSY_CONFIG = {
   facebook: 'https://www.facebook.com/1531522076707051', // BRANTSY Studio Facebook Page
   messenger: 'https://m.me/1531522076707051', // opens a Messenger chat with the Page
   telegram: 'https://t.me/Brantsy4', // floating chat button on both sites
-  metaPixel: '2320829738489113', // Meta Pixel 'BRANTSY websites'; loads only after Accept on the cookie card
+  metaPixel: '3665775123582522', // Meta Pixel 'BRANTSY websites'; loads only after Accept on the cookie card
   capiUrl: 'https://events.brantsy.com/e' // server copy of the same events (Meta Conversions API), also only after Accept
 };
