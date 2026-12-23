@@ -46,12 +46,13 @@ button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padd
 <ul>
 <li>No names, emails or phone numbers, unless you type them into the contact form yourself</li>
 <li>No IP address is stored</li>
-<li>No advertising or tracking cookies</li>
+<li>No advertising cookies</li>
 </ul>
 
 <h2>What is kept in your browser</h2>
 <ul>
 <li>A random visit number, kept only in the open tab and gone when you close it</li>
+<li>A random visitor number, kept only after you tap Accept, for up to 2 years and shared by both BRANTSY sites, so a return visit isn't counted as a new person. Decline removes it</li>
 <li>Your language choice, EN or ქარ</li>
 <li>Your Accept or Decline choice, so the banner doesn't ask again</li>
 </ul>
@@ -83,11 +84,12 @@ button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padd
 <ul>
 <li>სახელებს, ელფოსტას ან ტელეფონის ნომრებს, თუ თავად არ ჩაწერ მათ საკონტაქტო ფორმაში</li>
 <li>IP მისამართი არ ინახება</li>
-<li>არანაირი სარეკლამო ან მეთვალყურე ქუქი-ფაილი</li>
+<li>არანაირი სარეკლამო ქუქი-ფაილი</li>
 </ul>
 <h2>რა ინახება შენს ბრაუზერში</h2>
 <ul>
 <li>ვიზიტის შემთხვევითი ნომერი, მხოლოდ გახსნილ ჩანართში, და ქრება ჩანართის დახურვისას</li>
+<li>ვიზიტორის შემთხვევითი ნომერი, მხოლოდ Accept-ზე დაჭერის შემდეგ. ის ორივე BRANTSY საიტზე ინახება 2 წლამდე, რომ დაბრუნებისას ახალ ადამიანად არ ჩაითვალო. Decline მას შლის</li>
 <li>შენი ენის არჩევანი, EN ან ქარ</li>
 <li>შენი თანხმობა ან უარი, რომ ბანერმა ხელახლა არ გკითხოს</li>
 </ul>
@@ -113,7 +115,7 @@ button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padd
   document.querySelectorAll('[data-l]').forEach(e=>e.hidden=e.dataset.l!==L);
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L))};
  document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{L=b.dataset.lang;try{localStorage.setItem('brantsy_lang',L)}catch(e){}show()});
- document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('br_consent',b.dataset.c);if(/(^|\.)brantsy\.com$/.test(location.hostname))document.cookie='br_consent='+b.dataset.c+'; domain=brantsy.com; path=/; max-age=31536000; SameSite=Lax; Secure';if(b.dataset.c==='no'){sessionStorage.removeItem('br_sid');sessionStorage.removeItem('br_utm')}}catch(e){}show()});
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('br_consent',b.dataset.c);if(/(^|\.)brantsy\.com$/.test(location.hostname))document.cookie='br_consent='+b.dataset.c+'; domain=brantsy.com; path=/; max-age=31536000; SameSite=Lax; Secure';if(b.dataset.c==='no'){sessionStorage.removeItem('br_sid');sessionStorage.removeItem('br_utm');localStorage.removeItem('br_vid');if(/(^|\.)brantsy\.com$/.test(location.hostname))document.cookie='br_vid=; domain=brantsy.com; path=/; max-age=0; SameSite=Lax; Secure'}}catch(e){}show()});
  show();
 })();
 </script>

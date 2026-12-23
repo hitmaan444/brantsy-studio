@@ -47,6 +47,18 @@
   let sid = ss.get('br_sid');
   if (!sid) { sid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4); ss.set('br_sid', sid); }
   const ref = cut(document.referrer, 300);
+  // Visitor number: a random number kept in this browser (shared by both brantsy.com sites) once the visitor taps Accept,
+  // so someone who comes back is counted as the same person. Decline removes it. It goes in front of the visit number.
+  let VID = '';
+  const vGet = () => { let c = ''; try { c = (document.cookie.match(/(?:^|; )br_vid=([a-z0-9]{10})(?:;|$)/) || [])[1] || ''; } catch (e) {} const l = ls.get('br_vid') || ''; return c || (/^[a-z0-9]{10}$/.test(l) ? l : ''); };
+  const vSet = v => { ls.set('br_vid', v); if (shared) try { document.cookie = 'br_vid=' + v + '; domain=brantsy.com; path=/; max-age=63072000; SameSite=Lax; Secure'; } catch (e) {} };
+  const vDel = () => { VID = ''; try { localStorage.removeItem('br_vid'); } catch (e) {} if (shared) try { document.cookie = 'br_vid=; domain=brantsy.com; path=/; max-age=0; SameSite=Lax; Secure'; } catch (e) {} };
+  function vid() {
+    if (VID) return VID;
+    VID = vGet() || (Math.random().toString(36).slice(2, 7) + Date.now().toString(36).slice(-5) + '0000000000').slice(0, 10);
+    vSet(VID);
+    return VID;
+  }
 
   // ── Device details, read once from the browser (no network calls) ──
   const ua = navigator.userAgent || '';
@@ -122,7 +134,7 @@
   const isColumnError = e => e && (e.code === 'PGRST204' || e.code === '42703' || e.code === '23514' || /column|violates check/i.test(e.message || ''));
   function rowFor(type, label, extra) {
     const base = {
-      session: sid, type, page: cut(sitePath(location.hostname, location.pathname), 200), label: cut(label, 120),
+      session: (consent === 'yes' ? vid() + '-' : '') + sid, type, page: cut(sitePath(location.hostname, location.pathname), 200), label: cut(label, 120),
       referrer: ref, utm_source: utm.s || '', utm_campaign: utm.c || ''
     };
     if (legacy) return Object.assign(base, { device: oldDevice });
@@ -210,7 +222,7 @@
   // ── Cookie banner: Accept or Decline. Decline stops all counting on this browser. ──
   function setConsent(v) {
     consent = v; ls.set('br_consent', v); ckSet(v);
-    if (v === 'no') { pending.length = 0; try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
+    if (v === 'no') { pending.length = 0; vDel(); try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
     else { const q2 = pending.splice(0); for (const a of q2) track(a[0], a[1], a[2]); }
     const el = document.getElementById('br-privacy'); if (el) el.remove();
     room();

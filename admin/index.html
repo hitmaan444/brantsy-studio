@@ -359,6 +359,7 @@ const SITES={all:'Both sites',main:'brantsy.com',studio:'studio.brantsy.com'};
 const SITE_LONG={main:'brantsy.com (main BRANTSY page)',studio:'studio.brantsy.com (studio site)'};
 const siteOf=p=>/^\/brantsy-studio(\/|$)/.test(p||'')?'studio':'main';
 const leadSite=l=>/studio\.brantsy\.com|\/brantsy-studio/.test(l.source||'')?'studio':'main';
+const vidOf=s=>/^[a-z0-9]{10}-/.test(s||'')?s.slice(0,10):'';
 const codeOf=e=>e.country||TZC[e.tz]||'';
 const isContactTap=e=>/^(telegram|facebook|messenger):/.test(e.label||'')||/→ (t\.me|m\.me|(www\.|m\.|web\.)?facebook\.com)/.test(e.label||'');
 // Which one: Telegram (chat button, t.me links) or Facebook (Facebook buttons, Messenger, facebook.com links)
@@ -374,14 +375,14 @@ const rangeName=r=>r===1?'today':'in the last '+r+' days';
 const prevName=r=>r===1?'yesterday':'the '+r+' days before';
 
 // Everything the page shows, worked out from one period's rows
-function summarize(ev,leads,site){
+function summarize(ev,leads,site,firstSeen,from){
  const host=r=>{try{return new URL(r).hostname.replace(/^www\./,'')}catch(e){return''}};
  const inSite=e=>site==='all'||siteOf(e.page)===site;
  const debug=new Set(ev.filter(e=>e.type==='view'&&e.label==='debug check').map(e=>e.session));
  ev=ev.filter(e=>inSite(e)&&!debug.has(e.session));
  const V=new Map();
  for(const e of ev){let v=V.get(e.session);
-  if(!v){if(e.type!=='view')continue;v={first:e,site:siteOf(e.page),src:srcName(e,host),pages:[],clicks:0,contact:0,tg:0,fbt:0,lead:false,time:new Map(),scroll:new Map(),last:e.created_at};V.set(e.session,v)}
+  if(!v){if(e.type!=='view')continue;v={first:e,vid:vidOf(e.session),site:siteOf(e.page),src:srcName(e,host),pages:[],clicks:0,contact:0,tg:0,fbt:0,lead:false,time:new Map(),scroll:new Map(),last:e.created_at};V.set(e.session,v)}
   v.last=e.created_at;const p=pageShort(e.page);
   if(e.type==='view'&&!v.pages.includes(p))v.pages.push(p);
   if(e.type==='click'){v.clicks++;if(isContactTap(e)){v.contact++;if(isTgTap(e))v.tg++;else v.fbt++}}
@@ -391,7 +392,12 @@ function summarize(ev,leads,site){
  for(const v of vis){v.secs=v.time.size?[...v.time.values()].reduce((a,b)=>a+b,0):null;v.depth=v.scroll.size?Math.max(...v.scroll.values()):null}
  const views=ev.filter(e=>e.type==='view'),clicks=ev.filter(e=>e.type==='click');
  const L=leads.filter(l=>site==='all'||leadSite(l)===site);
- return{ev,vis,views,clicks,leads:L,
+ // People: visits with the same visitor number are one person; older visits (before Dec 23) have none, so each counts as one
+ const ppl=new Set(vis.map(v=>v.vid||'s:'+v.first.session));
+ const vids=new Set(vis.map(v=>v.vid).filter(Boolean));
+ const fk=site==='all'?'all':site;
+ const fresh=[...vids].filter(id=>{const f=firstSeen[id];return !f||!f[fk]||f[fk]>=from}).length;
+ return{ev,vis,views,clicks,leads:L,people:ppl.size,known:vids.size,fresh,old:vis.filter(v=>!v.vid).length,
   fb:vis.filter(v=>isFbSource(v.src)).length,paid:vis.filter(v=>isPaidSource(v.src)).length,
   contact:clicks.filter(isContactTap).length,tg:clicks.filter(isTgTap).length,fbt:clicks.filter(isFbTap).length}}
 
@@ -442,29 +448,33 @@ async function stats(){
   const prev=new Date(since);prev.setDate(prev.getDate()-r);
   let ev=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('events').select('*').gte('created_at',prev.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}ev=ev.concat(data);if(data.length<1000)break}
   const{data:ld,error:le}=await db.from('leads').select('created_at,source').gte('created_at',prev.toISOString());if(le)toast(le.message);
+  let older=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('events').select('session,page,created_at').eq('type','view').like('session','%-%').lt('created_at',prev.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}older=older.concat(data);if(data.length<1000)break}
+  const firstSeen={};for(const e of older.concat(ev.filter(x=>x.type==='view'))){const id=vidOf(e.session);if(!id)continue;const f=firstSeen[id]||(firstSeen[id]={});for(const k of ['all',siteOf(e.page)])if(!f[k]||e.created_at<f[k])f[k]=e.created_at}
   const cut=since.toISOString(),isNow=x=>x.created_at>=cut;
-  S.statCache={range:r,since,ev:ev.filter(isNow),evPrev:ev.filter(x=>!isNow(x)),leads:(ld||[]).filter(isNow),leadsPrev:(ld||[]).filter(x=>!isNow(x))}}
+  S.statCache={range:r,since,prev,firstSeen,ev:ev.filter(isNow),evPrev:ev.filter(x=>!isNow(x)),leads:(ld||[]).filter(isNow),leadsPrev:(ld||[]).filter(x=>!isNow(x))}}
  draw();
 
  function draw(){
  if(!S.statCache||S.statCache.range!==r)return;
  const C0=S.statCache,site=S.site;
- const A=summarize(C0.ev,C0.leads,site),P=summarize(C0.evPrev,C0.leadsPrev,site);
+ const A=summarize(C0.ev,C0.leads,site,C0.firstSeen,C0.since.toISOString()),P=summarize(C0.evPrev,C0.leadsPrev,site,C0.firstSeen,C0.prev.toISOString());
  const vis=A.vis,nV=vis.length;
  const where=site==='all'?'both sites':SITES[site];
- // Visitors per day (or per hour for today), split by site
- const buckets=[];
- if(r===1){for(let h=0;h<24;h++)buckets.push({k:h,t:String(h).padStart(2,'0')+':00',main:0,studio:0})}
- else for(let i=r-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);buckets.push({k:localISO(d),t:day(localISO(d)),main:0,studio:0})}
- const bi=new Map(buckets.map((b,i)=>[b.k,i]));
- for(const v of vis){const t=new Date(v.first.created_at);const k=r===1?t.getHours():localISO(t);if(bi.has(k))buckets[bi.get(k)][v.site]++}
- const bmx=Math.max(1,...buckets.map(b=>b.main+b.studio));
+ // Bars per day (or per hour for today), split by site
  const step=r===1?6:r===7?1:r===30?7:15;
  const both=site==='all';
- const chart=`<div class="chart" style="--n:${buckets.length}"><div class="yax"><span>${bmx}</span><span>${bmx>1?Math.round(bmx/2):''}</span><span>0</span></div><div class="cols">${buckets.map((b,i)=>{const n=b.main+b.studio;
-  const tip=`${b.t}: ${n} visitor${n===1?'':'s'}`+(both&&n?` (${b.main} main, ${b.studio} studio)`:'');
+ const barChart=(items,unit)=>{const buckets=[];
+  if(r===1){for(let h=0;h<24;h++)buckets.push({k:h,t:String(h).padStart(2,'0')+':00',main:0,studio:0})}
+  else for(let i=r-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);buckets.push({k:localISO(d),t:day(localISO(d)),main:0,studio:0})}
+  const bi=new Map(buckets.map((b,i)=>[b.k,i]));
+  for(const[at,st]of items){const t=new Date(at);const k=r===1?t.getHours():localISO(t);if(bi.has(k))buckets[bi.get(k)][st]++}
+  const bmx=Math.max(1,...buckets.map(b=>b.main+b.studio));
+  return `<div class="chart" style="--n:${buckets.length}"><div class="yax"><span>${bmx}</span><span>${bmx>1?Math.round(bmx/2):''}</span><span>0</span></div><div class="cols">${buckets.map((b,i)=>{const n=b.main+b.studio;
+  const tip=`${b.t}: ${n} ${unit}${n===1?'':'s'}`+(both&&n?` (${b.main} main, ${b.studio} studio)`:'');
   return `<div class="col" tabindex="0" data-t="${esc(tip)}"><div class="stk" style="height:${n/bmx*100}%">${both?`<i class="s2" style="flex:${b.studio}"></i><i class="s1" style="flex:${b.main}"></i>`:`<i class="${site==='studio'?'s2':'s1'}" style="flex:1"></i>`}</div>${i%step===0||i===buckets.length-1?`<span class="xl">${r===1?b.t.slice(0,2)+'h':i===buckets.length-1?'Today':b.t}</span>`:''}</div>`}).join('')}</div></div>
-  ${both?`<div class="key"><span><i class="s1"></i>brantsy.com</span><span><i class="s2"></i>studio.brantsy.com</span></div>`:''}`;
+  ${both?`<div class="key"><span><i class="s1"></i>brantsy.com</span><span><i class="s2"></i>studio.brantsy.com</span></div>`:''}`};
+ const chart=barChart(vis.map(v=>[v.first.created_at,v.site]),'visit');
+ const chartViews=barChart(A.views.map(e=>[e.created_at,siteOf(e.page)]),'page open');
  // Countries
  const byCode={};let guessed=0,unknown=0;
  for(const v of vis){const c=codeOf(v.first);if(c){byCode[c]=(byCode[c]||0)+1;if(!v.first.country)guessed++}else unknown++}
@@ -493,16 +503,18 @@ async function stats(){
   <td data-l="Taps">${v.clicks}${v.tg?` <span class="sb hot">${v.tg} Telegram</span>`:''}${v.fbt?` <span class="sb hot">${v.fbt} Facebook</span>`:''}${v.lead?' <span class="sb hot">sent form</span>':''}</td></tr>`}).join('');
 
  app.innerHTML=bar+`
- <p class="lead-in">${nV?`${r===1?'Today':'In the last '+r+' days'}, <b>${num(nV)} ${nV===1?'person':'people'}</b> visited ${esc(where)}. <b>${num(A.fb)}</b> came from Facebook or Instagram (<b>${num(A.paid)}</b> from paid ads), <b>${num(A.contact)}</b> taps on Telegram or Facebook (<b>${num(A.tg)}</b> Telegram, <b>${num(A.fbt)}</b> Facebook), and <b>${num(A.leads.length)}</b> sent the contact form.`:`No visits to ${esc(where)} ${rangeName(r)} yet.`}</p>
+ <p class="lead-in">${nV?`${r===1?'Today':'In the last '+r+' days'}, <b>${num(A.people)} ${A.people===1?'person':'people'}</b> visited ${esc(where)} (<b>${num(nV)}</b> visit${nV===1?'':'s'}, <b>${num(A.views.length)}</b> pages opened). <b>${num(A.fb)}</b> came from Facebook or Instagram (<b>${num(A.paid)}</b> from paid ads), <b>${num(A.contact)}</b> taps on Telegram or Facebook (<b>${num(A.tg)}</b> Telegram, <b>${num(A.fbt)}</b> Facebook), and <b>${num(A.leads.length)}</b> sent the contact form.`:`No visits to ${esc(where)} ${rangeName(r)} yet.`}</p>
  <div class="kpis">
-  ${kpi(nV,P.vis.length,'Visitors','People who opened the site. One person in one browser tab counts once.')}
-  ${kpi(A.views.length,P.views.length,'Pages opened','Every page load, so one visitor can open several.')}
+  ${kpi(A.people,P.people,'Unique visitors',`Each person counted once, however often they came back. <b>${num(A.fresh)}</b> ${A.fresh===1?'was':'were'} here for the first time${A.known-A.fresh>0?`, <b>${num(A.known-A.fresh)}</b> had been here before`:''}.${A.old?` Visits from before Dec 23 count as one person each.`:''}`)}
+  ${kpi(nV,P.vis.length,'Visits','Each time someone opened the site in a browser tab. One person can visit several times.')}
+  ${kpi(A.views.length,P.views.length,'Pages opened','Every page load, so one visit can open several.')}
   ${kpi(A.fb,P.fb,'From Facebook & Instagram',`Visitors from your posts, stories and paid ads there (<b>${num(A.paid)}</b> paid)${nV?`: <b>${pctOf(A.fb,nV)}%</b> of all visitors`:''}.`)}
   ${kpi(A.contact,P.contact,'Telegram & Facebook taps',`Taps on the Telegram chat button (<b>${num(A.tg)}</b>) or a Facebook button (<b>${num(A.fbt)}</b>).`)}
   ${kpi(A.leads.length,P.leads.length,'Contact forms sent','Messages sent with the form. These are in the Leads tab.',1)}
  </div>
  <p class="facts">${[devT?`On a phone: <b>${pctOf(dev.mobile+dev.tablet,devT)}%</b>`:'',avgT!=null?`Average time on site: <b>${dur(avgT)}</b>`:'',avgS!=null?`Average scroll: <b>${Math.round(avgS)}%</b> of the page`:''].filter(Boolean).join('<span aria-hidden="true"> · </span>')}</p>
- ${panel(r===1?'Visitors today, by hour':'Visitors per day',both?'Each bar is one '+(r===1?'hour':'day')+', split by site (colours in the key under the chart). Hover or tap a bar for the numbers.':'Each bar is one '+(r===1?'hour':'day')+'. Hover or tap a bar for the number.',nV?chart:'<p class="mute">No visits yet.</p>','wide')}
+ ${panel(r===1?'Visits today, by hour':'Visits per day',both?'Each bar is one '+(r===1?'hour':'day')+', split by site (colours in the key under the chart). Hover or tap a bar for the numbers.':'Each bar is one '+(r===1?'hour':'day')+'. Hover or tap a bar for the number.',nV?chart:'<p class="mute">No visits yet.</p>','wide')}
+ ${panel(r===1?'Pages opened today, by hour':'Pages opened per day','Every page load, repeats included, so this is higher than visits. '+(both?'Split by site, as in the key under the chart. ':'')+'Hover or tap a bar for the numbers.',A.views.length?chartViews:'<p class="mute">No pages opened yet.</p>','wide')}
  ${panel('Where visitors are','Each country is coloured by how many visitors it had. The bigger the dot, the more visitors.',`<div class="mapwrap">${worldMap(byCode,nV-unknown)}<div>${ranked(ctry,nV-unknown,'No countries yet.',10)}<p class="mute small">Shares are out of the ${num(nV-unknown)} visitor${nV-unknown===1?'':'s'} with a known country. ${guessed?`${guessed} guessed from the visitor's time zone. `:''}${unknown?`${unknown} more had no country, mostly visits from before Dec 22, when countries started being saved.`:''}</p></div></div>`,'wide')}
  <div class="grid2">
   ${panel('How visitors came','What brought each visitor: a paid ad, a free Facebook or Instagram post or story, a link on another site, or the address typed in.',ranked(tally(vis,v=>v.src),nV,'No visits yet.'))}
