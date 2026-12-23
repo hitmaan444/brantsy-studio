@@ -262,8 +262,21 @@ a{color:inherit}
 .pk .t i::after{content:"";display:block;height:100%;width:var(--w);background:var(--bar)}
 .pk .tape{position:absolute;top:-14px;right:14px;font-size:15px}
 .pk.hot .tape{background:var(--blue);color:var(--ink)}
+/* prices stay covered until a visitor presses; one press shows them all */
+.pk .pr{position:relative}
+.pk .pr>b,.pk .pr>small{display:inline-block;transition:filter .55s ease calc(var(--i,1)*90ms),opacity .55s ease calc(var(--i,1)*90ms)}
+/* inline-block drops the space after 'from', so put it back */
+.pk .pr>small:first-child{margin-right:.28em}
+#packages.locked .pk{cursor:pointer}
+#packages.locked .pk .pr>b,#packages.locked .pk .pr>small{filter:blur(12px);opacity:.55;user-select:none;-webkit-user-select:none}
+.peek{position:absolute;left:-4px;top:50%;translate:0 -50%;display:inline-flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:999px;padding:7px 14px 7px 10px;background:var(--cream);color:var(--ink);font:700 15px/1.1 Archivo,'Noto Sans Georgian',system-ui,sans-serif;letter-spacing:0;box-shadow:4px 4px 0 var(--ink);cursor:pointer;white-space:nowrap;transform:rotate(-2deg);transition:transform .2s ease,opacity .3s ease,visibility 0s linear 0s}
+.peek svg{width:18px;height:18px;flex:none}
+.peek:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.pk:nth-child(3) .peek{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:4px 4px 0 var(--blue)}
+@media (hover:hover){#packages.locked .pk:hover .peek{transform:rotate(-2deg) scale(1.08)}#packages.locked .pk:hover .pr>b{filter:blur(8px);opacity:.7;transition-delay:0s}}
+#packages:not(.locked) .peek{opacity:0;transform:rotate(-2deg) scale(.6);pointer-events:none;visibility:hidden;transition:transform .3s ease,opacity .3s ease,visibility 0s linear .3s}
 </style>
-<section id="packages" class="band" data-s="in">
+<section id="packages" class="band locked" data-s="in">
   <h2 class="mk">Packages</h2>
   <div id="pk"></div>
 </section>
@@ -337,7 +350,7 @@ const url=u=>/^https?:\/\//i.test(u||'')?u:'#';
 // ── English / Georgian. Big hand-drawn lettering (headline, section titles, BRANTSY, ticker) stays English.
 // The choice is shared with the main BRANTSY page (same key) and remembered on this browser.
 const KA={
- 'Work':'ნამუშევრები','My sites':'ჩემი საიტები','Prices':'ფასები','Contact me':'დამიკავშირდი','Message me':'მომწერე','Packages':'პაკეტები','Contact':'კონტაქტი','Message us':'მომწერე',
+ 'Work':'ნამუშევრები','My sites':'ჩემი საიტები','Prices':'ფასები','Contact me':'დამიკავშირდი','Message me':'მომწერე','Packages':'პაკეტები','Tap to see prices':'დააჭირე ფასების სანახავად','Click to see prices':'დააჭირე ფასების სანახავად','Contact':'კონტაქტი','Message us':'მომწერე',
  'Scroll-animated websites for Tbilisi businesses. Live in days, not months.':'სქროლზე მოძრავი საიტების დამზადება თბილისის ბიზნესებისთვის. მზადაა დღეებში და არა თვეებში.',
  'Get your site →':'შეუკვეთე საიტი →','Concept demos · made-up brands':'კონცეპტ დემოები · გამოგონილი ბრენდები',
  'Swipe for more →':'გადაფურცლე →','Concept = a demo site we made to show what your site could do.':'კონცეპტი = დემო საიტი, რომელიც გავაკეთე, რომ გაჩვენო, რისი გაკეთება შეუძლია შენს საიტს.',
@@ -391,9 +404,15 @@ let pk=[
 
 const drawWork=()=>{document.getElementById('track').innerHTML=work.map(demo).map(w=>{const cl=w.tag==='Client',im=/^[\w\/.-]+\.(jpe?g|png|webp)$/i.test(w.img||'')||/^https:\/\//i.test(w.img||'');
   return `<a class="card" href="${esc(url(w.url))}" data-track="work:${esc(w.title)}">${im?`<div class="art shot" style="background:${col(w.bg,'#111111')} url('${esc(w.img)}') ${/^[\d.% ]+$/.test(w.pos||'')?w.pos:'50% 50%'}/cover no-repeat" role="img" aria-label="${esc(w.title)} website preview by BRANTSY Studio, Tbilisi"></div>`:`<div class="art" style="background:${col(w.bg,'#111111')};color:${col(w.fg,'#f6ecd6')}">${String(w.art||w.title).split('|').map(esc).join('<br>')}</div>`}<span class="tape tg${cl?' cl':''}">${T(cl?'CLIENT':'CONCEPT')}</span><div class="tx"><b class="mk">${esc(T(w.title))}</b><span class="k">${esc(T(w.kind))}</span><br><span class="go">${esc(T(w.go||'Open site'))} →</span></div></a>`}).join('')};
-const drawPk=()=>{document.getElementById('pk').innerHTML=pk.map((k,i)=>`<div class="pk${k.highlight?' hot':''}" style="--i:${i+1};--r:${i%2?2:-2}deg" data-track="package:${esc(k.name)}">${k.tag?`<span class="tape">${esc(T(k.tag))}</span>`:''}<h3 class="mk">${esc(T(k.name))}</h3><div class="pr">${price(k)}</div><p>${esc(T(k.blurb))}</p><div class="t">${esc(T(k.delivery))}<i style="--w:${Math.max(0,Math.min(100,+k.bar||0))}%"></i></div></div>`).join('');
+const drawPk=()=>{document.getElementById('pk').innerHTML=pk.map((k,i)=>`<div class="pk${k.highlight?' hot':''}" style="--i:${i+1};--r:${i%2?2:-2}deg" data-track="package:${esc(k.name)}">${k.tag?`<span class="tape">${esc(T(k.tag))}</span>`:''}<h3 class="mk">${esc(T(k.name))}</h3><div class="pr">${price(k)}${peek()}</div><p>${esc(T(k.blurb))}</p><div class="t">${esc(T(k.delivery))}<i style="--w:${Math.max(0,Math.min(100,+k.bar||0))}%"></i></div></div>`).join('');
   document.getElementById('l-package').innerHTML=`<option value="">${esc(T('Not sure yet'))}</option>`+pk.map(k=>`<option value="${esc(k.name)}">${esc(T(k.name))}</option>`).join('')};
 // "from 400 ₾" reads "400 ₾-დან" in Georgian, "/month" becomes "/თვეში"
+// Prices are covered until a visitor presses: one press on any card (or its button) shows every price
+const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
+const peek=()=>`<button class="peek" type="button" data-track="prices:show">${EYE}<span>${esc(T(matchMedia('(hover:hover) and (pointer:fine)').matches?'Click to see prices':'Tap to see prices'))}</span></button>`;
+const showPrices=()=>{const s=document.getElementById('packages');if(!s.classList.contains('locked'))return;s.classList.remove('locked');
+  const f=document.activeElement;if(f&&f.classList&&f.classList.contains('peek')){const h=s.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})}};
+document.getElementById('pk').addEventListener('click',e=>{if(e.target.closest('.pk'))showPrices()});
 function price(k){const pre=(k.price_prefix||'').trim().toLowerCase(),suf=k.price_suffix||'';
   if(LANG==='ka')return `<b>${esc(k.price)}</b>${pre==='from'?'<small>-დან</small>':''}${suf?`<small>${esc(suf==='/month'?'/თვეში':suf)}</small>`:''}`;
   return `${k.price_prefix?`<small>${esc(k.price_prefix)}</small>`:''}<b>${esc(k.price)}</b>${suf?`<small>${esc(suf)}</small>`:''}`}
