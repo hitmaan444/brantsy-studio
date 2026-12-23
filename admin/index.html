@@ -90,9 +90,9 @@ main{padding-block:22px 60px;max-width:1240px}
 .panel .hint{margin:-4px 0 10px;font-size:13px;line-height:1.4}.hbar small{font-weight:400}
 :root{--land:light-dark(#e6dac2,#3b312b)}
 .vtw{overflow-x:auto}
-.vt{border-collapse:collapse;width:100%;min-width:980px;font-size:14px}.vt th,.vt td{text-align:left;padding:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 20%,transparent);white-space:nowrap;vertical-align:top}.vt th{font-size:13px;color:var(--mute);font-weight:600}.vt td:nth-child(4),.vt td:nth-child(6),.vt td:nth-child(9){white-space:normal;min-width:130px}.vt tbody tr:hover{background:color-mix(in srgb,var(--red) 6%,transparent)}
+.vt{border-collapse:collapse;width:100%;min-width:1080px;font-size:14px}.vt th,.vt td{text-align:left;padding:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 20%,transparent);white-space:nowrap;vertical-align:top}.vt th{font-size:13px;color:var(--mute);font-weight:600}.vt td:nth-child(5),.vt td:nth-child(7),.vt td:nth-child(10){white-space:normal;min-width:130px}.vt tbody tr:hover{background:color-mix(in srgb,var(--red) 6%,transparent)}
 .sb{display:inline-block;font-size:12px;font-weight:800;line-height:1.3;padding:2px 8px;border-radius:999px;border:2px solid var(--line);white-space:nowrap}
-.sb.main{background:var(--red);color:#fff;border-color:var(--red)}.sb.studio{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sb.hot{border-color:var(--good);color:var(--good)}
+.sb.main{background:var(--red);color:#fff;border-color:var(--red)}.sb.studio{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sb.hot{border-color:var(--good);color:var(--good)}.sb.nw{background:var(--good);color:#fff;border-color:var(--good)}.sb.rt{border-color:var(--blue);color:var(--ink)}.vt tr.isnew td:first-child{box-shadow:inset 4px 0 0 var(--good)}@media (max-width:700px){.vt tr.isnew{border-color:var(--good);box-shadow:inset 6px 0 0 var(--good)}.vt tr.isnew td:first-child{box-shadow:none}}
 @media (max-width:700px){.vt{min-width:0}.vt thead{display:none}.vt,.vt tbody,.vt tr{display:block}.vt tr{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}.vt td{display:flex;gap:10px;border:0;padding:3px 0;white-space:normal!important;min-width:0!important}.vt td::before{content:attr(data-l);flex:none;width:6.2em;color:var(--mute);font-size:13px}}
 .filters{display:flex;flex-wrap:wrap;gap:12px 24px;margin:-4px 0 18px}
 .filters>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -491,8 +491,11 @@ async function stats(){
  const kpi=(n,p,label,line,hot)=>`<div class="kpi${hot?' hot':''}"><span class="kl">${label}</span><b>${num(n)}</b>${delta(n,p,r)}<p>${line}</p></div>`;
  const panel=(title,what,body,cls='')=>`<section class="panel ${cls}"><h3>${title}</h3>${what?`<p class="hint">${what}</p>`:''}${body}</section>`;
  const recent=vis.slice().sort((a,b)=>a.last<b.last?1:-1);
- const rows=recent.slice(0,S.shown).map(v=>{const e=v.first,c=codeOf(e);return `<tr>
+ const fkey=site==='all'?'all':site;
+ const kind=v=>{if(!v.vid)return '';const f=(C0.firstSeen[v.vid]||{})[fkey];return !f||v.first.created_at<=f?'new':'back'};
+ const rows=recent.slice(0,S.shown).map(v=>{const e=v.first,c=codeOf(e),k=kind(v);return `<tr${k==='new'?' class="isnew"':''}>
   <td data-l="When">${when(v.first.created_at)}</td>
+  <td data-l="Visitor">${k==='new'?'<span class="sb nw">★ New visitor</span>':k==='back'?'<span class="sb rt">Returning</span>':'<span class="mute small">Before Dec 23</span>'}</td>
   <td data-l="Site"><span class="sb ${v.site}">${SITES[v.site]}</span></td>
   <td data-l="Country">${c?esc(flag(c)+cname(c)):'–'}</td>
   <td data-l="Came from">${esc(v.src)}</td>
@@ -529,7 +532,7 @@ async function stats(){
   ${panel('Screen sizes','Width × height of their screen.',ranked(tally(firsts,screenName),nV,'Shows once new visits come in.'))}
   ${panel('Languages','The language their phone or computer is set to.',ranked(tally(firsts,e=>langName(e.lang)),nV,'Shows once new visits come in.'))}
  </div></details>
- ${panel('Latest visitors','Newest first. Each row is one person, with the site they were on.',recent.length?`<div class="vtw"><table class="vt"><thead><tr><th>When</th><th>Site</th><th>Country</th><th>Came from</th><th>Device</th><th>Pages</th><th>Time</th><th>Scrolled</th><th>Taps</th></tr></thead><tbody>${rows}</tbody></table></div>${recent.length>S.shown?`<button class="s" id="more">Show ${Math.min(25,recent.length-S.shown)} more (${recent.length-S.shown} left)</button>`:''}`:'<p class="mute">No visits yet.</p>','wide')}
+ ${panel('Latest visitors','Newest first. Each row is one visit. ★ New visitor marks someone here for the first time (counted from Dec 23, like the Unique visitors box).',recent.length?`<div class="vtw"><table class="vt"><thead><tr><th>When</th><th>Visitor</th><th>Site</th><th>Country</th><th>Came from</th><th>Device</th><th>Pages</th><th>Time</th><th>Scrolled</th><th>Taps</th></tr></thead><tbody>${rows}</tbody></table></div>${recent.length>S.shown?`<button class="s" id="more">Show ${Math.min(25,recent.length-S.shown)} more (${recent.length-S.shown} left)</button>`:''}`:'<p class="mute">No visits yet.</p>','wide')}
  <p class="mute small">Only visitors who tapped Accept on the privacy card are counted, so the real number of visitors can be higher. Contact forms are counted from the form itself. Tip: add <code>?utm_source=facebook&amp;utm_medium=paid&amp;utm_campaign=reel1</code> to each paid ad link (<code>utm_source=instagram</code> for Instagram ads), and “How visitors came” shows it as a paid ad and which ad brought each person. Links in free posts, stories and bios need nothing: they show as “post or story (free)”.</p>`;
  wire();wireMap(byCode,nV-unknown);
  const mb=$('more');if(mb)mb.onclick=()=>{S.shown+=25;draw()};
