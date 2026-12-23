@@ -448,8 +448,9 @@ async function stats(){
   const prev=new Date(since);prev.setDate(prev.getDate()-r);
   let ev=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('events').select('*').gte('created_at',prev.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}ev=ev.concat(data);if(data.length<1000)break}
   const{data:ld,error:le}=await db.from('leads').select('created_at,source').gte('created_at',prev.toISOString());if(le)toast(le.message);
-  let older=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('events').select('session,page,created_at').eq('type','view').like('session','%-%').lt('created_at',prev.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}older=older.concat(data);if(data.length<1000)break}
-  const firstSeen={};for(const e of older.concat(ev.filter(x=>x.type==='view'))){const id=vidOf(e.session);if(!id)continue;const f=firstSeen[id]||(firstSeen[id]={});for(const k of ['all',siteOf(e.page)])if(!f[k]||e.created_at<f[k])f[k]=e.created_at}
+  let older=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('events').select('session,page,created_at,label').eq('type','view').like('session','%-%').lt('created_at',prev.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}older=older.concat(data);if(data.length<1000)break}
+  const allViews=older.concat(ev.filter(x=>x.type==='view')),dbg=new Set(allViews.filter(x=>x.label==='debug check').map(x=>x.session));
+  const firstSeen={};for(const e of allViews){const id=vidOf(e.session);if(!id||dbg.has(e.session))continue;const f=firstSeen[id]||(firstSeen[id]={});for(const k of ['all',siteOf(e.page)])if(!f[k]||e.created_at<f[k])f[k]=e.created_at}
   const cut=since.toISOString(),isNow=x=>x.created_at>=cut;
   S.statCache={range:r,since,prev,firstSeen,ev:ev.filter(isNow),evPrev:ev.filter(x=>!isNow(x)),leads:(ld||[]).filter(isNow),leadsPrev:(ld||[]).filter(x=>!isNow(x))}}
  draw();
