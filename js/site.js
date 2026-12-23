@@ -245,7 +245,7 @@
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-labelledby', 'br-privacy-h');
     el.setAttribute('aria-describedby', 'br-privacy-p');
-    el.innerHTML = '<h2 id="br-privacy-h">' + T.h + '</h2><p id="br-privacy-p">' + T.p + ' <a href="privacy.html">' + T.more + '</a></p>' +
+    el.innerHTML = '<h2 id="br-privacy-h">' + T.h + '</h2><p id="br-privacy-p">' + T.p + ' <a href="/privacy.html">' + T.more + '</a></p>' +
       '<div class="r"><button type="button" data-c="no">' + T.no + '</button><button type="button" data-c="yes">' + T.yes + '</button></div>';
     el.querySelector('[data-c="yes"]').onclick = () => setConsent('yes');
     el.querySelector('[data-c="no"]').onclick = () => setConsent('no');

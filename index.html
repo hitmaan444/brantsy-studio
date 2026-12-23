@@ -8,7 +8,8 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#d42a1c">
 <link rel="canonical" href="https://studio.brantsy.com/" id="canon">
-<link rel="alternate" hreflang="en-US" href="https://studio.brantsy.com/">
+<link rel="alternate" hreflang="en" href="https://studio.brantsy.com/">
+<link rel="alternate" hreflang="en-US" href="https://studio.brantsy.com/us/">
 <link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/?lang=ka">
 <link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -112,6 +113,8 @@ a{color:inherit}
 #lang button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
 #lang button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 #top>*{flex:none}
+#top .loc{font-family:var(--mark);font-size:17px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;white-space:nowrap}#top .loc:hover{text-decoration:underline}
+@media(max-width:640px){#top .loc{margin-left:auto;font-size:14px}#top .loc~#lang{margin-left:0}}
 #top .logo b,#top .logo .tape,#top nav a,#top .btn,#lang button{white-space:nowrap}
 @media(max-width:640px){#top nav{display:none}#lang{margin-left:auto}#top{gap:8px;padding-block:10px}#top .logo{gap:5px}#top .logo b{font-size:clamp(16px,5vw,22px)}#top .logo .tape{font-size:clamp(10px,2.9vw,13px)}#lang button{min-width:36px;min-height:34px;padding:0 7px;font-size:12px}#top .btn{min-height:40px;padding:0 11px;font-size:clamp(12px,3.6vw,15px)}}
 </style>
@@ -119,6 +122,7 @@ a{color:inherit}
 <header id="top" class="band">
   <a class="logo" href="https://brantsy.com/" aria-label="BRANTSY home"><b class="mk">BRANTSY</b><span class="tape">STUDIO</span></a>
   <nav><a href="#work">My sites</a><a href="#packages">Prices</a><a href="#contact">Contact me</a></nav>
+  <a class="loc" href="/us/">For USA</a>
   <div id="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ka" aria-pressed="false" lang="ka">ქარ</button></div>
 </header>
 
@@ -344,7 +348,7 @@ const KA={
  'Work':'ნამუშევრები','My sites':'ჩემი საიტები','Prices':'ფასები','Contact me':'დამიკავშირდი','Message me':'მომწერე','Packages':'პაკეტები','Contact':'კონტაქტი','Message us':'მომწერე',
  'Scroll-animated websites for Tbilisi businesses. Live in days, not months.':'სქროლზე მოძრავი საიტების დამზადება თბილისის ბიზნესებისთვის. მზადაა დღეებში და არა თვეებში.',
  'Get your site →':'შეუკვეთე საიტი →','Concept demos · made-up brands':'კონცეპტ დემოები · გამოგონილი ბრენდები',
- 'Swipe for more →':'გადაფურცლე →','Concept = a demo site we made to show what your site could do.':'კონცეპტი = დემო საიტი, რომელიც გავაკეთე, რომ გაჩვენო, რისი გაკეთება შეუძლია შენს საიტს.',
+ 'For USA':'აშშ-სთვის','Swipe for more →':'გადაფურცლე →','Concept = a demo site we made to show what your site could do.':'კონცეპტი = დემო საიტი, რომელიც გავაკეთე, რომ გაჩვენო, რისი გაკეთება შეუძლია შენს საიტს.',
  'Tell us about your business. We reply with a plan and a price.':'მომიყევი შენი ბიზნესის შესახებ. გიპასუხებ გეგმით და ფასით.',
  'Your name *':'შენი სახელი *','Business':'ბიზნესი','Phone':'ტელეფონი','Package':'პაკეტი','What do you need?':'რა გჭირდება?','Leave empty':'დატოვე ცარიელი',
  'Send':'გაგზავნა','or':'ან','Message us on Facebook':'მომწერე Facebook-ზე','Find me on Facebook':'მიპოვე Facebook-ზე','Not sure yet':'ჯერ არ ვიცი',
