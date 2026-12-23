@@ -229,7 +229,20 @@
   let pxOn = false;
   const pxLang = () => { try { return (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka' ? 'ka' : 'en'; } catch (e) { return 'en'; } };
   const pxBase = () => ({ site: siteName, page: cut(location.pathname, 100), lang: pxLang(), source: utm.s || '', campaign: utm.c || '' });
-  function px(kind, name, data) { if (!pxOn || !window.fbq) return; try { window.fbq(kind, name, Object.assign(pxBase(), data || {})); note('pixel: ' + name); } catch (e) {} }
+  // Each event goes to Meta twice with the same id: from the browser (Pixel) and from BRANTSY's server
+  // (Conversions API, C.capiUrl), so it still arrives when a blocker stops the Pixel. Meta counts it once.
+  const ck = n => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+  const fbclid = q.get('fbclid');
+  function px(kind, name, data) {
+    if (!pxOn || !window.fbq) return;
+    const d = Object.assign(pxBase(), data || {});
+    const eid = sid.slice(0, 12) + '.' + Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 8);
+    try { window.fbq(kind, name, d, { eventID: eid }); note('pixel: ' + name); } catch (e) {}
+    if (!C.capiUrl) return;
+    const fbc = ck('_fbc') || (fbclid ? 'fb.1.' + Date.now() + '.' + cut(fbclid, 400) : '');
+    const body = JSON.stringify({ consent: 'yes', event_name: name, event_id: eid, event_time: Math.floor(Date.now() / 1000), url: location.href, data: d, fbp: ck('_fbp'), fbc });
+    try { fetch(C.capiUrl, { method: 'POST', keepalive: true, mode: 'cors', headers: { 'Content-Type': 'text/plain' }, body }).then(r => note('server copy: ' + name + ' ' + r.status), () => note('server copy: failed')); } catch (e) {}
+  }
   function pixelStart() {
     if (pxOn || !PX || !allowed()) return;
     pxOn = true;
@@ -240,7 +253,7 @@
     window.fbq('set', 'autoConfig', false, PX); // no automatic form or button scraping
     window.fbq('consent', 'grant');
     window.fbq('init', PX);
-    window.fbq('track', 'PageView');
+    px('track', 'PageView');
     px('track', 'ViewContent', { content_type: 'page', content_name: cut(document.title, 100) });
   }
   function pixelStop() {
