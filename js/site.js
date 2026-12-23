@@ -148,7 +148,9 @@
   }
 
   async function track(type, label, extra) {
-    if (!db || consent === 'no') return;
+    if (consent === 'no') return;
+    if (allowed()) pxEvent(type, label, extra);
+    if (!db) return;
     if (!allowed()) { if (pending.length < 50 && type !== 'leave') pending.push([type, label, extra]); return; }
     await ready;
     if (legacy && type === 'leave') return;
@@ -168,7 +170,7 @@
     const p = h > 0 ? Math.round(Math.min(1, scrollY / h) * 100) : 100;
     if (p > maxScroll) maxScroll = p;
   }
-  setInterval(() => { if (document.visibilityState === 'visible') sampleScroll(); }, 1000);
+  setInterval(() => { if (document.visibilityState === 'visible') { sampleScroll(); pxMilestones(); } }, 1000);
   function secondsSoFar() { return Math.round((shown + (since ? Date.now() - since : 0)) / 1000); }
   function sendLeave() {
     if (!db || legacy || !allowed()) return;
@@ -219,9 +221,63 @@
     track('click', (text || a.tagName.toLowerCase()) + (where ? ' → ' + where : ''));
   }, true);
 
+  // ── Meta Pixel (Facebook). Loaded only after the visitor taps Accept, never on Decline. ──
+  // It lets BRANTSY group visitors in Meta (by page, button, scroll, time, ad) for future ads.
+  // Only page and button names are sent: no form fields, names, emails or phone numbers.
+  const PX = C.metaPixel ? String(C.metaPixel).replace(/\D/g, '') : '';
+  const siteName = /(^|\.)studio\.brantsy\.com$/.test(location.hostname) ? 'studio' : /brantsy\.com$/.test(location.hostname) ? 'hub' : location.hostname;
+  let pxOn = false;
+  const pxLang = () => { try { return (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka' ? 'ka' : 'en'; } catch (e) { return 'en'; } };
+  const pxBase = () => ({ site: siteName, page: cut(location.pathname, 100), lang: pxLang(), source: utm.s || '', campaign: utm.c || '' });
+  function px(kind, name, data) { if (!pxOn || !window.fbq) return; try { window.fbq(kind, name, Object.assign(pxBase(), data || {})); note('pixel: ' + name); } catch (e) {} }
+  function pixelStart() {
+    if (pxOn || !PX || !allowed()) return;
+    pxOn = true;
+    /* Meta's standard loader */
+    !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v;
+      s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('set', 'autoConfig', false, PX); // no automatic form or button scraping
+    window.fbq('consent', 'grant');
+    window.fbq('init', PX);
+    window.fbq('track', 'PageView');
+    px('track', 'ViewContent', { content_type: 'page', content_name: cut(document.title, 100) });
+  }
+  function pixelStop() {
+    if (window.fbq) try { window.fbq('consent', 'revoke'); } catch (e) {}
+    pxOn = false;
+    for (const d of ['', '; domain=brantsy.com', '; domain=.brantsy.com']) try { document.cookie = '_fbp=; path=/; max-age=0' + d; } catch (e) {}
+  }
+  const CONTACT = /telegram|t\.me|messenger|m\.me|facebook|whatsapp|wa\.me|instagram|mailto|tel:|viber|get your site|contact|order|საიტი|დამიკავშირდი|შეკვეთ/i;
+  function pxEvent(type, label, extra) {
+    if (!pxOn) return;
+    const l = String(label || '');
+    if (type === 'view' || type === 'leave') return;
+    if (type === 'lead') return px('track', 'Lead', { content_name: cut(l, 100) });
+    if (type !== 'click') return px('trackCustom', 'SiteAction', { action: cut(type, 40), label: cut(l, 100) });
+    let m;
+    if ((m = l.match(/^work:(.*)/))) return px('track', 'ViewContent', { content_type: 'showcase', content_name: cut(m[1], 100) });
+    if ((m = l.match(/^package:(.*)/))) return px('trackCustom', 'ChoosePackage', { content_name: cut(m[1], 100) });
+    if ((m = l.match(/^hub:(.*)/))) return px('track', 'ViewContent', { content_type: 'business', content_name: cut(m[1], 100) });
+    if (CONTACT.test(l)) {
+      const ch = (l.match(/telegram|messenger|facebook|whatsapp|instagram|mailto|tel/i) || ['site'])[0].toLowerCase();
+      return px('track', 'Contact', { content_name: cut(l, 100), channel: ch });
+    }
+    px('trackCustom', 'ButtonClick', { label: cut(l, 100) });
+  }
+  // Scroll depth (25/50/75/100%) and time on page (15/30/60/120 s), each sent once per page
+  const pxDone = {};
+  function pxMilestones() {
+    if (!pxOn) return;
+    for (const p of [25, 50, 75, 100]) if (maxScroll >= p && !pxDone['s' + p]) { pxDone['s' + p] = 1; px('trackCustom', 'ScrollDepth', { percent: p }); }
+    const s = secondsSoFar();
+    for (const t of [15, 30, 60, 120]) if (s >= t && !pxDone['t' + t]) { pxDone['t' + t] = 1; px('trackCustom', 'TimeOnPage', { seconds: t }); }
+  }
+
   // ── Cookie banner: Accept or Decline. Decline stops all counting on this browser. ──
   function setConsent(v) {
     consent = v; ls.set('br_consent', v); ckSet(v);
+    if (v === 'yes') pixelStart(); else pixelStop();
     if (v === 'no') { pending.length = 0; vDel(); try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
     else { const q2 = pending.splice(0); for (const a of q2) track(a[0], a[1], a[2]); }
     const el = document.getElementById('br-privacy'); if (el) el.remove();
@@ -234,10 +290,10 @@
     if (document.getElementById('br-privacy')) return;
     let ka = false; try { ka = (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka'; } catch (e) {}
     const T = ka ? {
-      h: 'ქუქი-ფაილები?', p: 'ვიზიტებს ანონიმურად ვითვლით, სახელების გარეშე, რომ გავიგოთ, რომელი გვერდი და რეკლამა მუშაობს. თქვენი თანხმობის გარეშე არაფერი ითვლება.',
+      h: 'ქუქი-ფაილები?', p: 'ვიზიტებს ვითვლით, სახელების გარეშე, რომ გავიგოთ, რომელი გვერდი და რეკლამა მუშაობს, და მათ Meta-ს (Facebook) ვუზიარებთ ჩვენი რეკლამებისთვის. თქვენი თანხმობის გარეშე არაფერი ითვლება.',
       more: 'კონფიდენციალურობა', no: 'უარი', yes: 'ვეთანხმები', label: 'ქუქი-ფაილები და ვიზიტების სტატისტიკა'
     } : {
-      h: 'Cookies?', p: 'We count visits anonymously, with no names, to see which pages and ads work. Nothing is counted unless you accept.',
+      h: 'Cookies?', p: 'We count visits, with no names, to see which pages and ads work, and share them with Meta (Facebook) for our ads. Nothing is counted unless you accept.',
       more: 'Privacy', no: 'Decline', yes: 'Accept', label: 'Cookies and visit stats'
     };
     if (!document.getElementById('br-privacy-css')) {
@@ -310,5 +366,6 @@
   function relang() { const el = document.getElementById('br-privacy'); if (el) { el.remove(); banner(); } chatBtn(); }
   window.BR = { ok: !!db, db, track, sendLead, cfg: C, consent: () => consent, setConsent, banner, relang };
   if (debug) note('choice so far: ' + (consent === 'yes' ? 'accepted' : consent === 'no' ? 'declined, nothing is sent' : 'not answered yet, nothing sent until OK'));
+  if (allowed()) pixelStart();
   track('view', debug ? 'debug check' : document.title);
 })();
