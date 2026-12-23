@@ -81,21 +81,8 @@ a{color:inherit}
 #hero .bolt.b3.a{pointer-events:auto;touch-action:pan-y;cursor:grab}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<!-- BRANTSY loader: a small bolt badge for under a second on the first visit. Page stays visible; none for reduced motion. -->
-<script>(function(){try{var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('brantsy_intro'))return;sessionStorage.setItem('brantsy_intro','1');d.classList.add('bi-on')}catch(e){}})()</script>
-<style>
-#bi{display:none}
-.bi-on #bi{display:grid;place-items:center;position:fixed;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;z-index:2147483000;pointer-events:none;border-radius:50%;background:#111;box-shadow:3px 3px 0 #8fd0ff;animation:bi-life .8s ease forwards}
-#bi::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid transparent;border-top-color:#f6ecd6;border-right-color:#8fd0ff;animation:bi-spin .5s linear infinite}
-#bi svg{width:24px;animation:bi-zap .8s steps(1) forwards}
-@keyframes bi-life{0%{transform:scale(.4);opacity:0}20%{transform:scale(1.12);opacity:1}32%{transform:scale(1)}78%{transform:scale(1);opacity:1}100%{transform:scale(.6);opacity:0;visibility:hidden}}
-@keyframes bi-spin{to{transform:rotate(1turn)}}
-@keyframes bi-zap{0%,30%,50%{opacity:1}25%,45%{opacity:.25}}
-</style>
 </head>
 <body>
-<div id="bi" aria-hidden="true"><svg viewBox="0 0 60 100"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" transform="translate(4 4)"/><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#f6ecd6" stroke="#111" stroke-width="4" stroke-linejoin="round"/></svg></div>
-<script>(function(){var d=document.documentElement,o=document.getElementById('bi');if(!o||!d.classList.contains('bi-on'))return;setTimeout(function(){d.classList.remove('bi-on');o.remove()},850)})()</script>
 
 <style>
 #bar{position:fixed;left:0;top:0;height:4px;background:var(--blue);width:calc(var(--g,0)*100%);z-index:10}
