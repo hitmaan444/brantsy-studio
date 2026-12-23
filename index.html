@@ -81,24 +81,21 @@ a{color:inherit}
 #hero .bolt.b3.a{pointer-events:auto;touch-action:pan-y;cursor:grab}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<!-- BRANTSY intro: plays once per visit, under a second, skipped for reduced motion. Page content stays in the HTML. -->
+<!-- BRANTSY loader: a small bolt badge for under a second on the first visit. Page stays visible; none for reduced motion. -->
 <script>(function(){try{var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('brantsy_intro'))return;sessionStorage.setItem('brantsy_intro','1');d.classList.add('bi-on')}catch(e){}})()</script>
 <style>
 #bi{display:none}
-.bi-on #bi{display:grid;place-items:center;position:fixed;inset:0;z-index:2147483000;background:var(--red,#d42a1c);overflow:hidden;cursor:pointer;animation:bi-out .3s cubic-bezier(.7,0,.84,0) .48s forwards}
-#bi .w{position:relative;display:grid;justify-items:center;animation:bi-pop .3s cubic-bezier(.2,1.6,.4,1) both}
-#bi b{font-family:'Permanent Marker','Marker Felt',cursive;font-weight:400;font-size:clamp(64px,17vw,220px);line-height:1;color:#f6ecd6;-webkit-text-stroke:.09em #111;paint-order:stroke fill;text-shadow:.06em .07em 0 #8fd0ff,.06em .07em 0 #111;transform:rotate(-4deg)}
-#bi i{font-style:normal;margin-top:-.2em;background:#111;color:#f6ecd6;font-family:'Anton','Permanent Marker',Impact,sans-serif;font-size:clamp(18px,3.4vw,40px);letter-spacing:.06em;padding:.12em .6em .06em;transform:rotate(-3deg)}
-#bi svg{position:absolute;width:clamp(40px,8vw,96px);right:-6%;top:-28%;animation:bi-bolt .22s ease-out .12s both}
-.bi-skip #bi{animation:bi-out .16s ease-in forwards}
-@keyframes bi-pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes bi-bolt{from{transform:translate(-30%,-40%) rotate(20deg) scale(.4);opacity:0}to{transform:rotate(14deg);opacity:1}}
-@keyframes bi-out{to{transform:translateY(-101%);visibility:hidden}}
+.bi-on #bi{display:grid;place-items:center;position:fixed;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;z-index:2147483000;pointer-events:none;border-radius:50%;background:#111;box-shadow:3px 3px 0 #8fd0ff;animation:bi-life .8s ease forwards}
+#bi::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid transparent;border-top-color:#f6ecd6;border-right-color:#8fd0ff;animation:bi-spin .5s linear infinite}
+#bi svg{width:24px;animation:bi-zap .8s steps(1) forwards}
+@keyframes bi-life{0%{transform:scale(.4);opacity:0}20%{transform:scale(1.12);opacity:1}32%{transform:scale(1)}78%{transform:scale(1);opacity:1}100%{transform:scale(.6);opacity:0;visibility:hidden}}
+@keyframes bi-spin{to{transform:rotate(1turn)}}
+@keyframes bi-zap{0%,30%,50%{opacity:1}25%,45%{opacity:.25}}
 </style>
 </head>
 <body>
-<div id="bi" aria-hidden="true"><div class="w"><b>BRANTSY</b><i>STUDIO</i><svg viewBox="0 0 60 100"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" transform="translate(4 4)"/><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#f6ecd6" stroke="#111" stroke-width="4" stroke-linejoin="round"/></svg></div></div>
-<script>(function(){var d=document.documentElement,o=document.getElementById('bi');if(!o||!d.classList.contains('bi-on'))return;var done=function(){d.classList.remove('bi-on','bi-skip');o.remove()};var t=setTimeout(done,820);var skip=function(){clearTimeout(t);d.classList.add('bi-skip');setTimeout(done,180)};o.addEventListener('pointerdown',skip);addEventListener('keydown',skip,{once:true})})()</script>
+<div id="bi" aria-hidden="true"><svg viewBox="0 0 60 100"><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#8fd0ff" transform="translate(4 4)"/><path d="M38 2 6 56h20L16 98 54 38H33z" fill="#f6ecd6" stroke="#111" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<script>(function(){var d=document.documentElement,o=document.getElementById('bi');if(!o||!d.classList.contains('bi-on'))return;setTimeout(function(){d.classList.remove('bi-on');o.remove()},850)})()</script>
 
 <style>
 #bar{position:fixed;left:0;top:0;height:4px;background:var(--blue);width:calc(var(--g,0)*100%);z-index:10}
