@@ -471,7 +471,7 @@ async function stats(){
   const bmx=Math.max(1,...buckets.map(b=>b.main+b.studio));
   return `<div class="chart" style="--n:${buckets.length}"><div class="yax"><span>${bmx}</span><span>${bmx>1?Math.round(bmx/2):''}</span><span>0</span></div><div class="cols">${buckets.map((b,i)=>{const n=b.main+b.studio;
   const tip=`${b.t}: ${n} ${unit}${n===1?'':'s'}`+(both&&n?` (${b.main} main, ${b.studio} studio)`:'');
-  return `<div class="col" tabindex="0" data-t="${esc(tip)}"><div class="stk" style="height:${n/bmx*100}%">${both?`<i class="s2" style="flex:${b.studio}"></i><i class="s1" style="flex:${b.main}"></i>`:`<i class="${site==='studio'?'s2':'s1'}" style="flex:1"></i>`}</div>${i%step===0||i===buckets.length-1?`<span class="xl">${r===1?b.t.slice(0,2)+'h':i===buckets.length-1?'Today':b.t}</span>`:''}</div>`}).join('')}</div></div>
+  return `<div class="col" tabindex="0" data-t="${esc(tip)}"><div class="stk" style="height:${n/bmx*100}%">${both?`<i class="s2" style="flex:${b.studio}"></i><i class="s1" style="flex:${b.main}"></i>`:`<i class="${site==='studio'?'s2':'s1'}" style="flex:1"></i>`}</div>${(i%step===0&&(step===1||i<buckets.length-3))||i===buckets.length-1?`<span class="xl">${r===1?b.t.slice(0,2)+'h':i===buckets.length-1?'Today':b.t}</span>`:''}</div>`}).join('')}</div></div>
   ${both?`<div class="key"><span><i class="s1"></i>brantsy.com</span><span><i class="s2"></i>studio.brantsy.com</span></div>`:''}`};
  const chart=barChart(vis.map(v=>[v.first.created_at,v.site]),'visit');
  const chartViews=barChart(A.views.map(e=>[e.created_at,siteOf(e.page)]),'page open');
