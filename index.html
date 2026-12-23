@@ -339,8 +339,8 @@ const KA={
  '© 2026 BRANTSY Studio · Tbilisi':'© 2026 BRANTSY Studio · თბილისი','Privacy':'კონფიდენციალურობა','Cookie settings':'ქუქი-ფაილები',
  'Previous site':'წინა საიტი','Next site':'შემდეგი საიტი',
  'CLIENT':'კლიენტი','CONCEPT':'კონცეპტი','Irakli Japaridze':'ირაკლი ჯაფარიძე','Your Café':'შენი კაფე','Your Gym':'შენი დარბაზი','Your Clinic':'შენი კლინიკა','All sites':'ყველა საიტი',
- 'Actor portfolio · #01':'მსახიობის პორტფოლიო · #01','Coffee · ad campaign #02':'ყავა · რეკლამა #02','Gym · ad campaign #03':'სპორტდარბაზი · რეკლამა #03',
- 'Dental · ad campaign #04':'სტომატოლოგია · რეკლამა #04','Showcase · ad campaign #05':'ყველა საიტი · რეკლამა #05',
+ 'Actor portfolio · #01':'მსახიობის პორტფოლიო · #01','Beton Mukhrani':'ბეტონი მუხრანი','Concrete fences · #02':'ბეტონის ღობეები · #02','Coffee · ad campaign #03':'ყავა · რეკლამა #03','Gym · ad campaign #04':'სპორტდარბაზი · რეკლამა #04',
+ 'Dental · ad campaign #05':'სტომატოლოგია · რეკლამა #05','Showcase · ad campaign #06':'ყველა საიტი · რეკლამა #06',
  'Visit site':'საიტის ნახვა','Open demo':'დემოს ნახვა','Watch on Facebook':'ნახე Facebook-ზე','Open site':'საიტის ნახვა',
  'Start site':'სტარტ საიტი','Business site':'ბიზნეს საიტი','Premium motion':'პრემიუმ ანიმაცია','Care plan':'მოვლის გეგმა','MOST PICKED':'ყველაზე პოპულარული',
  'One page that moves. Perfect to get online fast.':'ერთი მოძრავი გვერდი. იდეალურია, რომ სწრაფად გამოჩნდე ინტერნეტში.',
@@ -368,10 +368,11 @@ const relabel=()=>{document.documentElement.lang=LANG;
 // Fallback content, used until the database answers (or when it isn't set up)
 let work=[
  {title:'Irakli Japaridze',kind:'Actor portfolio · #01',tag:'Client',url:'https://www.iraklijaparize.com/',img:'img/campaign/actor.jpg',go:'Visit site'},
- {title:'Your Café',kind:'Coffee · ad campaign #02',tag:'Concept',url:'https://hitmaan444.github.io/cafe-demo/',img:'img/campaign/cafe.jpg',go:'Open demo'},
- {title:'Your Gym',kind:'Gym · ad campaign #03',tag:'Concept',url:'https://hitmaan444.github.io/gym-demo/',img:'img/campaign/gym.jpg',go:'Open demo'},
- {title:'Your Clinic',kind:'Dental · ad campaign #04',tag:'Concept',url:'https://hitmaan444.github.io/dental-demo/',img:'img/campaign/dental.jpg',go:'Open demo'},
- {title:'All sites',kind:'Showcase · ad campaign #05',tag:'Concept',url:FB,img:'img/campaign/all.jpg',go:'Watch on Facebook'}
+ {title:'Beton Mukhrani',kind:'Concrete fences · #02',tag:'Client',url:'https://betonmukhrani.com/',img:'img/campaign/02-beton.jpg',go:'Visit site'},
+ {title:'Your Café',kind:'Coffee · ad campaign #03',tag:'Concept',url:'https://hitmaan444.github.io/cafe-demo/',img:'img/campaign/03-cafe.jpg',go:'Open demo'},
+ {title:'Your Gym',kind:'Gym · ad campaign #04',tag:'Concept',url:'https://hitmaan444.github.io/gym-demo/',img:'img/campaign/04-gym.jpg',go:'Open demo'},
+ {title:'Your Clinic',kind:'Dental · ad campaign #05',tag:'Concept',url:'https://hitmaan444.github.io/dental-demo/',img:'img/campaign/05-dental.jpg',go:'Open demo'},
+ {title:'All sites',kind:'Showcase · ad campaign #06',tag:'Concept',url:FB,img:'img/campaign/06-all.jpg',go:'Watch on Facebook'}
 ];
 let pk=[
  {name:'Start site',price:'400 ₾',price_prefix:'from ',price_suffix:'',delivery:'1–2 days',bar:12,blurb:'One page that moves. Perfect to get online fast.',tag:'',highlight:false},
