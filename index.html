@@ -169,7 +169,7 @@ a{color:inherit}
     <div class="copy">
       <h1 class="mk"><span class="l1">Websites</span><span class="l2">that move.</span></h1>
       <p>Scroll-animated websites for Tbilisi businesses. Live in days, not months.</p>
-      <a class="btn fb" href="#">Get your site →</a>
+      <a class="btn fb msg" href="https://m.me/1531522076707051" data-track="messenger:hero">Get your site →</a>
     </div>
     <div class="phone" aria-label="Phone scrolling through four concept websites for made-up brands: a coffee roaster, a gym, a barbershop and a dental clinic">
       <div class="scr"><div class="feed" id="feed">
@@ -320,7 +320,7 @@ const GH='https://github.com/hitmaan444';
 // Work boxes are set here: the client site first, then one box per Facebook ad campaign,
 // each with the same cover as its reel. (The portfolio table in /admin is not used for now.)
 const demo=w=>w;
-document.querySelectorAll('.fb').forEach(a=>{a.href=FB;if(!a.dataset.track)a.dataset.track='facebook:'+(a.closest('header')?'nav':'hero')});
+document.querySelectorAll('.fb').forEach(a=>{a.href=a.classList.contains('msg')?MSG:FB;if(!a.dataset.track)a.dataset.track='facebook:'+(a.closest('header')?'nav':'hero')});
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=(c,d)=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:d;
