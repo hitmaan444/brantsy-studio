@@ -292,6 +292,8 @@ footer{border-top:4px solid var(--ink);padding-block:26px;display:flex;flex-wrap
   <p class="or">or</p>
   <a class="btn fb alt" href="#" data-track="facebook:contact">Find me on Facebook</a>
 </section>
+<style>.svc{padding-block:30px 0}.svc p{margin:0 0 10px;font-size:18px}.svc ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:0}.svc a{display:inline-block;background:var(--ink);color:var(--cream);text-decoration:none;padding:8px 14px;border-radius:999px;font:700 15px Archivo,'Noto Sans Georgian',sans-serif}.svc a:hover,.svc a:focus-visible{background:var(--cream);color:var(--ink)}</style>
+<nav class="svc band" aria-label="Websites by business"><p>Websites for:</p><ul><li><a href="/landing-page-design/" data-ka="/ka/landing-gverdis-damzadeba/">Landing pages</a></li><li><a href="/cafe-restaurant-website/" data-ka="/ka/saiti-kafestvis/">Cafés and restaurants</a></li><li><a href="/gym-website/" data-ka="/ka/sportdarbazis-saiti/">Gyms and fitness</a></li><li><a href="/clinic-website/" data-ka="/ka/klinikis-saitis-damzadeba/">Clinics and dentists</a></li><li><a href="/barber-salon-website/" data-ka="/ka/barbershopis-saiti/">Barbershops and salons</a></li><li><a href="/website-prices/" data-ka="/ka/saitis-damzadebis-fasi/">Website prices</a></li></ul></nav>
 <style>.about{margin:0;padding-block:26px 22px;font-size:16px;line-height:1.55;max-width:62ch}</style>
 <p class="about band">BRANTSY Studio makes websites in Tbilisi: website design and development, landing pages and business websites for cafés, gyms, clinics and shops. Order your website here, in English or Georgian.</p>
 <footer class="band"><span>© 2026 BRANTSY Studio · Tbilisi</span><span><a href="https://brantsy.com/">← BRANTSY</a></span></footer>
@@ -344,6 +346,7 @@ const KA={
  'Several pages, your menu or services, contact and map.':'რამდენიმე გვერდი, შენი მენიუ ან სერვისები, კონტაქტი და რუკა.',
  'Full scroll story, custom animation from top to bottom.':'სრული სქროლ-ისტორია, ინდივიდუალური ანიმაცია თავიდან ბოლომდე.',
  'Updates, fixes and hosting help after launch.':'განახლებები, შესწორებები და ჰოსტინგის დახმარება გაშვების შემდეგ.',
+ 'Websites for:':'საიტების დამზადება:','Websites by business':'საიტები ბიზნესის მიხედვით','Landing pages':'ლენდინგ გვერდები','Cafés and restaurants':'კაფეები და რესტორნები','Gyms and fitness':'სპორტდარბაზები','Clinics and dentists':'კლინიკები და სტომატოლოგია','Barbershops and salons':'ბარბერშოპები და სალონები','Website prices':'საიტის ფასები',
  '1–2 days':'1–2 დღე','3–5 days':'3–5 დღე','1–2 weeks':'1–2 კვირა','Ongoing':'მუდმივად',
  'Thanks!':'მადლობა!','Please add your name.':'გთხოვ, მიუთითე სახელი.','Add a phone number or a few words so we can reply.':'დაამატე ტელეფონი ან რამდენიმე სიტყვა, რომ გიპასუხო.',
  "The form isn't connected yet. Please message us on Facebook.":'ფორმა ჯერ არ მუშაობს. მომწერე Facebook-ზე.','Sending…':'იგზავნება…',
@@ -360,6 +363,7 @@ const relabel=()=>{document.documentElement.lang=LANG;
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   for(let n;n=w.nextNode();){const en=n.__en??n.nodeValue,k=en.trim();if(!k)continue;n.__en=en;n.nodeValue=LANG==='ka'&&KA[k]?en.replace(k,KA[k]):en}
   document.querySelectorAll('[aria-label]').forEach(e=>{if(e.closest('.feed,#lang'))return;const en=e.__al??e.getAttribute('aria-label');e.__al=en;e.setAttribute('aria-label',T(en))});
+  document.querySelectorAll('a[data-ka]').forEach(a=>{a.__h=a.__h||a.getAttribute('href');a.setAttribute('href',LANG==='ka'?a.dataset.ka:a.__h)});
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG))};
 
 // Fallback content, used until the database answers (or when it isn't set up)

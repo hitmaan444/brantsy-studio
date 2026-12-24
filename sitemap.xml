@@ -2,16 +2,100 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://studio.brantsy.com/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/?lang=ka"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/"/>
   </url>
   <url>
     <loc>https://studio.brantsy.com/?lang=ka</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/?lang=ka"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/landing-page-design/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/landing-page-design/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/landing-gverdis-damzadeba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/landing-page-design/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/landing-gverdis-damzadeba/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/landing-page-design/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/landing-gverdis-damzadeba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/landing-page-design/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/cafe-restaurant-website/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/cafe-restaurant-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saiti-kafestvis/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/cafe-restaurant-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/saiti-kafestvis/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/cafe-restaurant-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saiti-kafestvis/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/cafe-restaurant-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/gym-website/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/gym-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/sportdarbazis-saiti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/gym-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/sportdarbazis-saiti/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/gym-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/sportdarbazis-saiti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/gym-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/clinic-website/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/clinic-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/klinikis-saitis-damzadeba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/clinic-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/klinikis-saitis-damzadeba/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/clinic-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/klinikis-saitis-damzadeba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/clinic-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/barber-salon-website/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/barber-salon-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/barbershopis-saiti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/barber-salon-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/barbershopis-saiti/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/barber-salon-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/barbershopis-saiti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/barber-salon-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/website-prices/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/website-prices/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-damzadebis-fasi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-prices/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/saitis-damzadebis-fasi/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/website-prices/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-damzadebis-fasi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-prices/"/>
   </url>
 </urlset>
