@@ -295,6 +295,7 @@
     else { const q2 = pending.splice(0); for (const a of q2) track(a[0], a[1], a[2]); }
     const el = document.getElementById('br-privacy'); if (el) el.remove();
     room();
+    if (document.getElementById('br-choice')) choice();
     note('choice: ' + (v === 'yes' ? 'accepted' : 'declined'));
   }
   // Shown straight away on a first visit: a clear card with two equal buttons, Decline and Accept.
@@ -367,16 +368,47 @@
     a.setAttribute('aria-label', ka ? 'მომწერე Telegram-ზე' : 'Chat on Telegram');
     a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-1.2.5-1.2 1.4-.2 1.7l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5ZM8.4 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8.1 7.4-.3 3.4-1.7-4.9Z" fill="#111"/></svg><span>' + (ka ? 'მომწერე' : 'Chat') + '</span>';
   }
-  function startBanner() { if (consent !== 'yes' && consent !== 'no') banner(); }
+  // The studio site shows no card over the page (BRANTSY's choice): the choice sits in the footer instead.
+  // Without Accept nothing is counted; a choice made before, or on brantsy.com, still counts.
+  function startBanner() { if (!document.getElementById('choice')) choice(); } // the privacy page has its own choice box
+  function choice(open) {
+    const ft = document.querySelector('footer') || document.body;
+    let el = document.getElementById('br-choice');
+    let ka = false; try { ka = (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka'; } catch (e) {}
+    const T = ka ? {
+      p: 'ვიზიტებს ვითვლი, სახელების გარეშე, რომ გავიგო, რომელი გვერდი და რეკლამა მუშაობს, და მათ Meta-ს (Facebook) ვუზიარებ ჩემი რეკლამებისთვის. შენი თანხმობის გარეშე არაფერი ითვლება.',
+      no: 'უარი', yes: 'ვეთანხმები', on: 'ვიზიტების დათვლა: ჩართულია.', off: 'ვიზიტების დათვლა: გამორთულია.', ch: 'შეცვლა', more: 'კონფიდენციალურობა'
+    } : {
+      p: 'I count visits, with no names, to see which pages and ads work, and share them with Meta (Facebook) for my ads. Nothing is counted unless you accept.',
+      no: 'Decline', yes: 'Accept', on: 'Visit counting: on.', off: 'Visit counting: off.', ch: 'Change', more: 'Privacy'
+    };
+    if (!document.getElementById('br-choice-css')) {
+      const st = document.createElement('style'); st.id = 'br-choice-css';
+      st.textContent = '#br-choice{flex:1 1 100%;width:100%;margin-top:14px;padding-top:12px;border-top:1px solid currentColor;font:13px/1.5 Archivo,system-ui,-apple-system,sans-serif;letter-spacing:0;text-transform:none;opacity:.9}' +
+        '#br-choice p{margin:0 0 8px;max-width:60em}#br-choice a{color:inherit;font-weight:700}#br-choice .r{display:flex;gap:8px;flex-wrap:wrap}' +
+        '#br-choice button{min-height:40px;min-width:110px;padding:0 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:800 14px/1 Archivo,system-ui,-apple-system,sans-serif;cursor:pointer}' +
+        '#br-choice button:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}#br-choice .l{background:none;border:0;min-width:0;min-height:0;padding:0;text-decoration:underline;font-weight:700}';
+      document.head.appendChild(st);
+    }
+    if (!el) { el = document.createElement('div'); el.id = 'br-choice'; el.setAttribute('aria-label', ka ? 'ვიზიტების დათვლა' : 'Visit counting'); ft.appendChild(el); }
+    if ((consent === 'yes' || consent === 'no') && !open) {
+      el.innerHTML = '<span>' + (consent === 'yes' ? T.on : T.off) + '</span> <button type="button" class="l" data-c="ch">' + T.ch + '</button> · <a href="/privacy.html">' + T.more + '</a>';
+      el.querySelector('[data-c="ch"]').onclick = () => { choice(true); const b = el.querySelector('button'); if (b) b.focus(); };
+    } else {
+      el.innerHTML = '<p>' + T.p + ' <a href="/privacy.html">' + T.more + '</a></p><div class="r"><button type="button" data-c="no">' + T.no + '</button><button type="button" data-c="yes">' + T.yes + '</button></div>';
+      el.querySelector('[data-c="yes"]').onclick = () => setConsent('yes');
+      el.querySelector('[data-c="no"]').onclick = () => setConsent('no');
+    }
+  }
   // Any element with data-consent (the footer "Cookie settings" link) opens the banner again
   document.addEventListener('click', e => {
     const t = e.target && e.target.closest && e.target.closest('[data-consent]');
-    if (t) { e.preventDefault(); e.stopPropagation(); banner(); }
+    if (t) { e.preventDefault(); e.stopPropagation(); choice(true); }
   }, true);
   if (document.body) { startBanner(); chatBtn(); } else addEventListener('DOMContentLoaded', () => { startBanner(); chatBtn(); });
 
   // Redraw the cookie pill in the new language when the visitor flips EN / KA
-  function relang() { const el = document.getElementById('br-privacy'); if (el) { el.remove(); banner(); } chatBtn(); }
+  function relang() { const el = document.getElementById('br-privacy'); if (el) { el.remove(); banner(); } if (document.getElementById('br-choice')) choice(); chatBtn(); }
   window.BR = { ok: !!db, db, track, sendLead, cfg: C, consent: () => consent, setConsent, banner, relang };
   if (debug) note('choice so far: ' + (consent === 'yes' ? 'accepted' : consent === 'no' ? 'declined, nothing is sent' : 'not answered yet, nothing sent until OK'));
   if (allowed()) pixelStart();
