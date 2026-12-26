@@ -126,4 +126,60 @@
     <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-damzadeba-vordpresze/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/wordpress-website/"/>
   </url>
+  <url>
+    <loc>https://studio.brantsy.com/online-shop-website/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/online-shop-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/onlain-maghaziis-sheqmna/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/online-shop-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/onlain-maghaziis-sheqmna/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/online-shop-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/onlain-maghaziis-sheqmna/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/online-shop-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/app-development/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/app-development/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/aplikaciis-sheqmna/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/app-development/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/aplikaciis-sheqmna/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/app-development/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/aplikaciis-sheqmna/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/app-development/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/chatbot-for-business/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/chatbot-for-business/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/chatbotis-sheqmna/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/chatbot-for-business/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/chatbotis-sheqmna/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/chatbot-for-business/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/chatbotis-sheqmna/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/chatbot-for-business/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/website-testing/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/website-testing/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-testireba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-testing/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/saitis-testireba/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/website-testing/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-testireba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-testing/"/>
+  </url>
 </urlset>
