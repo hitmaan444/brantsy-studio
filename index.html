@@ -223,6 +223,33 @@ a{color:inherit}
 </section>
 
 <style>
+#designs{padding-block:clamp(56px,8vw,96px);border-top:4px solid var(--ink)}
+#designs .hd{display:flex;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,36px)}
+#designs h2{margin:0;font-size:clamp(40px,6vw,84px);transform:rotate(-2deg);transform-origin:left}
+#designs .hd p{margin:0;max-width:34em;font-size:18px}
+#designs .ct{display:inline-block;margin-right:4px;padding:2px 12px;border-radius:12px;background:var(--ink);color:var(--cream);font-size:1.3em;transform:rotate(-3deg)}
+#dz{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:clamp(16px,2vw,28px)}
+.dz{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--cream);border:4px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 var(--ink);transition:transform .2s}
+.dz:hover{transform:translate(-2px,-2px) rotate(-.6deg)}
+.dz:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.dz .pv{position:relative;aspect-ratio:16/10;overflow:hidden;border-bottom:4px solid var(--ink);background:var(--dc,#222)}
+.dz .pv iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none}
+.dz .tx{padding:12px 16px 16px}
+.dz b{display:block;font-size:22px;color:var(--red);transform:rotate(-2deg);transform-origin:left;margin:0 0 2px}
+.dz .k{font-size:15px}
+.dz .go{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:99px;background:var(--ink);color:var(--cream);font-weight:800;font-size:14px;box-shadow:3px 3px 0 var(--blue)}
+#designs .note{margin:22px 0 0;font-size:15px}
+#designs .sw{display:none;font-weight:700}
+@media(max-width:699px){#dz{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 4px 14px;margin:0 -4px}.dz{flex:none;width:78vw;scroll-snap-align:start}.dz .pv{aspect-ratio:390/600}#designs .sw{display:inline}}
+@media(prefers-reduced-motion:reduce){.dz{transition:none}.dz:hover{transform:none}}
+</style>
+<section id="designs" class="band" data-s="in">
+  <div class="hd"><h2 class="mk">Pick a design</h2><p><span class="ct" id="dz-n">11</span> <span>designs to start from. Pick the one you like and I'll make it yours, with your name, photos and prices.</span></p></div>
+  <div id="dz"></div>
+  <p class="note"><span class="sw">Swipe for more →</span> <span>The businesses in these designs are made up.</span></p>
+</section>
+
+<style>
 #packages{background:var(--ink);color:var(--cream);padding-block:clamp(56px,9vw,120px);border-top:4px solid var(--ink)}
 #packages h2{margin:0 0 clamp(24px,4vw,48px);font-size:clamp(40px,6vw,84px);transform:rotate(-2deg);transform-origin:left}
 #pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(18px,2vw,28px);max-width:1240px}
@@ -337,7 +364,12 @@ const KA={
  'Work':'ნამუშევრები','My sites':'ჩემი საიტები','Prices':'ფასები','Contact me':'დამიკავშირდი','Message me':'მომწერე','Packages':'პაკეტები','Contact':'კონტაქტი','Message us':'მომწერე',
  'Scroll-animated websites for Tbilisi businesses. Live in days, not months.':'სქროლზე მოძრავი საიტების დამზადება თბილისის ბიზნესებისთვის. მზადაა დღეებში და არა თვეებში.',
  'Get your site →':'შეუკვეთე საიტი →','Concept demos · made-up brands':'კონცეპტ დემოები · გამოგონილი ბრენდები',
- 'Swipe for more →':'გადაფურცლე →','Concept = a demo site we made to show what your site could do.':'კონცეპტი = დემო საიტი, რომელიც გავაკეთე, რომ გაჩვენო, რისი გაკეთება შეუძლია შენს საიტს.',
+ 'Swipe for more →':'გადაფურცლე →',
+ "designs to start from. Pick the one you like and I'll make it yours, with your name, photos and prices.":'დიზაინი, საიდანაც შეგიძლია დაიწყო. აირჩიე, რომელიც მოგწონს, და შენს საიტად ვაქცევ: შენი სახელით, ფოტოებითა და ფასებით.',
+ 'The businesses in these designs are made up.':'ამ დიზაინებში ბიზნესები გამოგონილია.','Open design →':'დიზაინის ნახვა →',
+ 'Restaurants':'რესტორნები','Cafés and coffee':'კაფეები და ყავა','Barbershops':'ბარბერშოპები','Dental clinics':'სტომატოლოგიები','Gyms and sport':'დარბაზები და სპორტი','Beauty salons':'სილამაზის სალონები',
+ 'Tattoo and dance':'ტატუ და ცეკვა','Vets and pets':'ვეტერინარები და ცხოველები','Repairs and car care':'შეკეთება და მანქანის მოვლა','Vintage and tailoring':'ვინტაჟი და კერვა','Bakeries, kids and crafts':'საცხობები, ბავშვები და ხელობა',
+'Concept = a demo site we made to show what your site could do.':'კონცეპტი = დემო საიტი, რომელიც გავაკეთე, რომ გაჩვენო, რისი გაკეთება შეუძლია შენს საიტს.',
  'BRANTSY Studio makes websites in Tbilisi: website design and development, landing pages and business websites for cafés, gyms, clinics and shops. Order your website here, in English or Georgian.':'BRANTSY Studio · საიტების დამზადება და აწყობა თბილისში: ვებსაიტის შექმნა, ვებ დიზაინი, ლენდინგ გვერდები და ბიზნეს საიტები კაფეებისთვის, დარბაზებისთვის, კლინიკებისთვის და მაღაზიებისთვის. საიტის შეკვეთა და შეძენა შეგიძლია აქვე, ქართულად ან ინგლისურად.',
  'Tell us about your business. We reply with a plan and a price.':'მომიყევი შენი ბიზნესის შესახებ. გიპასუხებ გეგმით და ფასით.',
  'Your name *':'შენი სახელი *','Business':'ბიზნესი','Phone':'ტელეფონი','Package':'პაკეტი','What do you need?':'რა გჭირდება?','Leave empty':'დატოვე ცარიელი',
@@ -393,6 +425,23 @@ let pk=[
 
 const drawWork=()=>{document.getElementById('track').innerHTML=work.map(demo).map(w=>{const cl=w.tag==='Client',im=/^[\w\/.-]+\.(jpe?g|png|webp)$/i.test(w.img||'')||/^https:\/\//i.test(w.img||'');
   return `<a class="card" href="${esc(url(w.url))}" data-track="work:${esc(w.title)}">${im?`<div class="art shot" style="background:${col(w.bg,'#111111')} url('${esc(w.img)}') ${/^[\d.% ]+$/.test(w.pos||'')?w.pos:'50% 50%'}/cover no-repeat" role="img" aria-label="${esc(w.title)} website preview by BRANTSY Studio, Tbilisi"></div>`:`<div class="art" style="background:${col(w.bg,'#111111')};color:${col(w.fg,'#f6ecd6')}">${String(w.art||w.title).split('|').map(esc).join('<br>')}</div>`}<span class="tape tg${cl?' cl':''}">${T(cl?'CLIENT':'CONCEPT')}</span><div class="tx"><b class="mk">${esc(T(w.title))}</b><span class="k">${esc(T(w.kind))}</span><br><span class="go">${esc(T(w.go||'Open site'))} →</span></div></a>`}).join('')};
+// Designs a client can start from: one made-up business per design, each a page in /designs/
+const designs=[
+ {s:'vine-table',n:'Vine & Table',k:'Restaurants',c:'#1c2a19'},
+ {s:'ember-roasters',n:'Ember Roasters',k:'Cafés and coffee',c:'#33170d'},
+ {s:'harlow-sons',n:'Harlow & Sons',k:'Barbershops',c:'#0f141e'},
+ {s:'smile-studio',n:'Smile Studio',k:'Dental clinics',c:'#0c1a2b'},
+ {s:'forge-gym',n:'Forge Gym',k:'Gyms and sport',c:'#0a120c'},
+ {s:'lumi-beauty',n:'Lumi Beauty',k:'Beauty salons',c:'#3c2419'},
+ {s:'rhythm-dance',n:'Rhythm Dance Studio',k:'Tattoo and dance',c:'#22070d'},
+ {s:'happy-paws',n:'Happy Paws Vet',k:'Vets and pets',c:'#10314a'},
+ {s:'quickfix',n:'QuickFix',k:'Repairs and car care',c:'#0a0807'},
+ {s:'second-thread',n:'Second Thread',k:'Vintage and tailoring',c:'#2b1b10'},
+ {s:'sugar-cloud',n:'Sugar Cloud Bakery',k:'Bakeries, kids and crafts',c:'#4a1a22'}];
+const fitDz=()=>{const ph=innerWidth<700,w=ph?390:1440,h=ph?600:900;document.querySelectorAll('.dz .pv').forEach(p=>{const f=p.querySelector('iframe');if(!f)return;f.width=w;f.height=h;f.style.width=w+'px';f.style.height=h+'px';f.style.transform=`scale(${p.clientWidth/w})`})};
+const drawDz=()=>{document.getElementById('dz-n').textContent=designs.length;
+  document.getElementById('dz').innerHTML=designs.map(d=>`<a class="dz" href="designs/${d.s}/index.html" target="_blank" rel="noopener" data-track="design:${esc(d.s)}"><div class="pv" style="--dc:${d.c}"><iframe src="designs/${d.s}/index.html" loading="lazy" tabindex="-1" aria-hidden="true" title="design preview"></iframe></div><div class="tx"><b class="mk">${esc(d.n)}</b><span class="k">${esc(d.k)}</span><br><span class="go">Open design →</span></div></a>`).join('');fitDz()};
+addEventListener('resize',()=>fitDz());
 const drawPk=()=>{document.getElementById('pk').innerHTML=pk.map((k,i)=>`<div class="pk${k.highlight?' hot':''}" style="--i:${i+1};--r:${i%2?2:-2}deg" data-track="package:${esc(k.name)}">${k.tag?`<span class="tape">${esc(T(k.tag))}</span>`:''}<h3 class="mk">${esc(T(k.name))}</h3><div class="pr">${price(k)}</div><p>${esc(T(k.blurb))}</p><div class="t">${esc(T(k.delivery))}<i style="--w:${Math.max(0,Math.min(100,+k.bar||0))}%"></i></div></div>`).join('');
   document.getElementById('l-package').innerHTML=`<option value="">${esc(T('Not sure yet'))}</option>`+pk.map(k=>`<option value="${esc(k.name)}">${esc(T(k.name))}</option>`).join('')};
 // "from 400 ₾" reads "400 ₾-დან" in Georgian, "/month" becomes "/თვეში"
@@ -404,7 +453,7 @@ const setLang=l=>{LANG=l==='ka'?'ka':'en';try{localStorage.setItem('brantsy_lang
   if(window.brMeta)brMeta(LANG);
   if(window.BR&&BR.relang)BR.relang();if(typeof size==='function'&&!rmq.matches){size();tick()}};
 document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
-drawWork();drawPk();relabel();if(window.brMeta&&LANG==='ka')brMeta('ka');
+drawWork();drawDz();drawPk();relabel();if(window.brMeta&&LANG==='ka')brMeta('ka');
 
 // Lead form
 {const f=document.getElementById('lead'),msg=document.getElementById('l-msg'),btn=document.getElementById('l-send');
