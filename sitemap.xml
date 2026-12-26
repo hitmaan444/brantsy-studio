@@ -98,4 +98,32 @@
     <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-damzadebis-fasi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-prices/"/>
   </url>
+  <url>
+    <loc>https://studio.brantsy.com/seo-service/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/seo-service/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-seo-optimizacia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/seo-service/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/saitis-seo-optimizacia/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/seo-service/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-seo-optimizacia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/seo-service/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/wordpress-website/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/wordpress-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-damzadeba-vordpresze/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/wordpress-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/saitis-damzadeba-vordpresze/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/wordpress-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-damzadeba-vordpresze/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/wordpress-website/"/>
+  </url>
 </urlset>
