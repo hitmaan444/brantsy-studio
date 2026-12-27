@@ -4,14 +4,14 @@
     <loc>https://studio.brantsy.com/</loc>
     <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/"/>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/?lang=ka"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/"/>
   </url>
   <url>
-    <loc>https://studio.brantsy.com/?lang=ka</loc>
+    <loc>https://studio.brantsy.com/ka/</loc>
     <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/"/>
-    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/?lang=ka"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/"/>
   </url>
   <url>
@@ -181,5 +181,75 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/website-testing/"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-testireba/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-testing/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/construction-website/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/construction-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/samsheneblo-saitis-damzadeba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/construction-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/samsheneblo-saitis-damzadeba/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/construction-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/samsheneblo-saitis-damzadeba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/construction-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/tourism-website/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/tourism-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/turistuli-saitis-damzadeba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/tourism-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/turistuli-saitis-damzadeba/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/tourism-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/turistuli-saitis-damzadeba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/tourism-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/real-estate-website/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/real-estate-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/udzravi-qonebis-saiti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/real-estate-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/udzravi-qonebis-saiti/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/real-estate-website/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/udzravi-qonebis-saiti/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/real-estate-website/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/website-maintenance/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/website-maintenance/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-teqnikuri-momsaxureba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-maintenance/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/saitis-teqnikuri-momsaxureba/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/website-maintenance/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-teqnikuri-momsaxureba/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-maintenance/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/website-price-calculator/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/website-price-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-fasis-kalkulatori/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-price-calculator/"/>
+  </url>
+  <url>
+    <loc>https://studio.brantsy.com/ka/saitis-fasis-kalkulatori/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://studio.brantsy.com/website-price-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://studio.brantsy.com/ka/saitis-fasis-kalkulatori/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://studio.brantsy.com/website-price-calculator/"/>
   </url>
 </urlset>
