@@ -7,18 +7,20 @@ $$('.lang button').forEach(b=>b.onclick=()=>{H.dataset.lang=H.lang=b.dataset.l;$
 // links inside the page
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=a.hash.length>1&&document.getElementById(a.hash.slice(1));e.preventDefault();if(t)t.scrollIntoView({behavior:RM?'auto':'smooth'});}));
 // scroll scene: --p runs 0..1 while the stage is pinned
-const film=$('.film'),st=film&&$('.st',film);let p=0,to=0,draw=null,last=-1;
-const read=()=>{if(film){const r=film.getBoundingClientRect(),l=r.height-innerHeight;to=l>0?Math.min(1,Math.max(0,-r.top/l)):0;}};
-addEventListener('scroll',read,{passive:true});addEventListener('resize',()=>{read();last=-1;});read();p=to;
+const film=$('.film'),st=film&&$('.st',film);let p=0,to=0,draw=null,last=-1;var raf=0;
+// draws only when something changed, then rests
+function kick(){if(film&&!raf)raf=requestAnimationFrame(frame);}
+const read=()=>{if(film){const r=film.getBoundingClientRect(),l=r.height-innerHeight;to=l>0?Math.min(1,Math.max(0,-r.top/l)):0;if(to!==p)kick();}};
+addEventListener('scroll',read,{passive:true});addEventListener('resize',()=>{read();last=-1;kick();});read();p=to;
 // barber walk-in film
 const cv=$('canvas[data-walk]');
 if(cv){const N=25,im=[],c=cv.getContext('2d'),flip=cv.dataset.walk==='flip';
- const fit=()=>{const d=Math.min(1.5,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=(st.clientHeight||innerHeight)*d;last=-1;};fit();addEventListener('resize',fit);
- const load=i=>{if(i>=N)return;const m=new Image();m.onload=()=>{im[i]=m;last=-1;load(i+1)};m.onerror=()=>load(i+1);m.src='../shared/img/walk/'+String(i).padStart(2,'0')+'.webp';};load(0);
+ const fit=()=>{const d=Math.min(1.5,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=(st.clientHeight||innerHeight)*d;last=-1;kick();};fit();addEventListener('resize',fit);
+ const load=i=>{if(i>=N)return;const m=new Image();m.onload=()=>{im[i]=m;last=-1;kick();load(i+1)};m.onerror=()=>load(i+1);m.src='../shared/img/walk/'+String(i).padStart(2,'0')+'.webp';};load(0);
  draw=q=>{const f=Math.min(1,q/.8)*(N-1);let k=Math.round(f);while(k>0&&!im[k])k--;const m=im[k];if(!m)return;const s=Math.max(cv.width/m.width,cv.height/m.height),w=m.width*s,h=m.height*s;c.save();if(flip){c.translate(cv.width,0);c.scale(-1,1)}c.drawImage(m,(cv.width-w)*.47,(cv.height-h)*.5,w,h);c.restore();};}
 // drawn corridor (car wash, garage, dance hall, party hall, pool)
 const co=$('canvas[data-hall]');
-if(co){const o=JSON.parse(co.dataset.hall),c=co.getContext('2d');let W,Hh;const fit=()=>{const d=Math.min(1.5,devicePixelRatio||1);W=co.width=innerWidth*d;Hh=co.height=(st.clientHeight||innerHeight)*d;last=-1;};fit();addEventListener('resize',fit);draw=q=>hall(c,W,Hh,q,o);}
+if(co){const o=JSON.parse(co.dataset.hall),c=co.getContext('2d');let W,Hh;const fit=()=>{const d=Math.min(1.5,devicePixelRatio||1);W=co.width=innerWidth*d;Hh=co.height=(st.clientHeight||innerHeight)*d;last=-1;kick();};fit();addEventListener('resize',fit);draw=q=>hall(c,W,Hh,q,o);}
 function hall(c,W,Hh,q,o){
  const cx=W/2,cy=Hh*.46,hw=1.5,hh=1,f=Math.max(W*.42,Hh*.62),cam=q*9,Z=(z)=>f/(z+.55),pt=(x,y,z)=>[cx+x*Z(z),cy+y*Z(z)];
  const quad=(a,b,d,e,col,al=1)=>{c.globalAlpha=al;c.fillStyle=col;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.lineTo(...e);c.fill();c.globalAlpha=1;};
@@ -39,9 +41,9 @@ function hall(c,W,Hh,q,o){
  }
  const g=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,Hh)*.22);g.addColorStop(0,o.glow);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,Hh);
 }
-function frame(){p+=(to-p)*(RM?1:.18);if(Math.abs(to-p)<.0006)p=to;if(p!==last){last=p;st.style.setProperty('--p',p.toFixed(4));draw&&draw(p);
- const y=$('.pay');if(y)y.style.pointerEvents=p>.8?'auto':'none';}requestAnimationFrame(frame);}
-if(film)requestAnimationFrame(frame);
+function frame(){raf=0;p+=(to-p)*(RM?1:.18);if(Math.abs(to-p)<.0006)p=to;if(p!==last){last=p;st.style.setProperty('--p',p.toFixed(4));draw&&draw(p);
+ const y=$('.pay');if(y)y.style.pointerEvents=p>.8?'auto':'none';}if(p!==to)kick();}
+kick();
 // product ring
 $$('.ring').forEach(R=>{const it=$$('.it',R),n=it.length,pg=R.nextElementSibling;let a=0,x0=null;
  pg.innerHTML=it.map((_,i)=>`<button aria-label="${i+1}"><i></i></button>`).join('');const go=()=>{it.forEach((b,i)=>{let d=((i-a)%n+n)%n;if(d>n/2)d-=n;const s=innerWidth<820?64:23,v=Math.abs(d);b.style.setProperty('--x',d*s);b.style.setProperty('--z',-v*130);b.style.setProperty('--ry',-d*13);b.style.setProperty('--o',v>2?0:1);b.style.zIndex=20-v;b.style.pointerEvents=v>2?'none':'auto';});$$('button',pg).forEach((b,i)=>b.classList.toggle('on',i===a));};
