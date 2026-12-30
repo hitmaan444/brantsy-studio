@@ -113,6 +113,12 @@ a{color:inherit}
 #hero h1 .l1{transform:translateX(calc(var(--p,0)*-3vw)) rotate(-3deg)}
 #hero h1 .l2{transform:translateX(calc(var(--p,0)*3vw)) rotate(calc(-1deg + var(--p,0)*3deg));color:var(--blue);text-shadow:.07em .08em 0 var(--ink)}
 #hero p{font-size:clamp(17px,1.5vw,20px);max-width:34ch;margin:22px 0 26px}
+.cta{display:flex;gap:12px}.cta .btn{white-space:nowrap;flex:none}.cta .page{gap:8px;padding:0 18px 0 12px;background:var(--cream);color:var(--ink);box-shadow:4px 4px 0 var(--ink);font:800 16px/1 Archivo,system-ui,sans-serif;letter-spacing:0}.cta .page svg{width:26px;height:26px;flex:none}
+@media(max-width:430px){.cta{gap:8px}.cta .page{gap:6px;padding:0 12px 0 10px;font-size:14px}.cta .page svg{width:22px;height:22px}}
+@media(max-width:411px){:lang(ka) .cta{gap:6px}:lang(ka) .cta .page{gap:5px;padding:0 10px 0 8px;font-size:13.5px}:lang(ka) .cta .page svg{width:20px;height:20px}}
+/* too narrow for both words: the round Facebook sign stays, 48px */
+@media(max-width:345px){.cta .page{padding:0 11px}.cta .page svg{width:26px;height:26px}.cta .page span{display:none}}
+@media(max-width:385px){:lang(ka) .cta .page{padding:0 11px}:lang(ka) .cta .page svg{width:26px;height:26px}:lang(ka) .cta .page span{display:none}}
 .phone{justify-self:center;position:relative;width:min(290px,30vw,calc((100svh - 200px)/2.06));aspect-ratio:9/18.5;border:10px solid var(--ink);border-radius:42px;background:var(--ink);box-shadow:16px 16px 0 rgba(0,0,0,.28);transform:rotate(calc(6deg - var(--p,0)*9deg)) scale(calc(.96 + var(--p,0)*.06))}
 .phone .scr{position:absolute;inset:0;border-radius:32px;overflow:hidden;background:#1b120d;container-type:size}
 .feed{transform:translateY(calc(var(--f,0)*-100cqh));will-change:transform;font-family:Archivo,system-ui,sans-serif;letter-spacing:0}
@@ -162,7 +168,7 @@ a{color:inherit}
     <div class="copy">
       <h1 class="mk"><span class="l1">Websites</span><span class="l2">that move.</span></h1>
       <p>Scroll-animated websites for Tbilisi businesses. Live in days, not months.</p>
-      <a class="btn fb msg" href="https://m.me/1531522076707051" data-track="messenger:hero">Get your site →</a>
+      <div class="cta"><a class="btn fb msg" href="https://m.me/1531522076707051" data-track="messenger:hero">Get your site →</a><a class="btn fb page" href="https://www.facebook.com/profile.php?id=61597614671197" aria-label="BRANTSY Studio, Facebook" data-track="facebook:hero"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path d="M16.7 15.5l.5-3.5h-3.3V9.8c0-1 .5-1.9 2-1.9h1.5V5c-.6-.1-1.6-.2-2.6-.2-2.8 0-4.6 1.7-4.6 4.7V12H7.1v3.5h3.1V24a12 12 0 0 0 3.7 0v-8.5z" fill="#fff"/></svg><span>Facebook</span></a></div>
     </div>
     <div class="phone" aria-label="Phone scrolling through four concept websites for made-up brands: a coffee roaster, a gym, a barbershop and a dental clinic">
       <div class="scr"><div class="feed" id="feed">
@@ -342,13 +348,13 @@ footer{border-top:4px solid var(--ink);padding-block:26px;display:flex;flex-wrap
 <footer class="band"><span>© 2026 BRANTSY Studio · Tbilisi</span><span><a href="https://brantsy.com/">← BRANTSY</a></span></footer>
 <script src="/js/swing.js?v=1"></script>
 
-<script src="js/config.js?v=8"></script>
+<script src="js/config.js?v=9"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/site.js?v=29"></script>
 <script>
 {
 const BR=window.BR||{ok:false,track(){},cfg:{}};
-const FB=(BR.cfg&&BR.cfg.facebook)||'https://www.facebook.com/1531522076707051';
+const FB=(BR.cfg&&BR.cfg.facebook)||'https://www.facebook.com/profile.php?id=61597614671197';
 const MSG=(BR.cfg&&BR.cfg.messenger)||'https://m.me/1531522076707051';
 const GH='https://github.com/hitmaan444';
 // Work boxes are set here: the client site first, then one box per Facebook ad campaign,
