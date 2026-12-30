@@ -150,8 +150,10 @@
     el.textContent += msg + '\n';
   }
 
+  let seen = false; // was this page open saved? After a Decline changed to Accept it still has to be
   async function track(type, label, extra) {
     if (consent === 'no') return;
+    if (type === 'view' && allowed()) seen = true;
     if (allowed()) pxEvent(type, label, extra);
     if (!db) return;
     if (!allowed()) { if (pending.length < 50 && type !== 'leave') pending.push([type, label, extra]); return; }
@@ -294,8 +296,8 @@
   function setConsent(v) {
     consent = v; ls.set('br_consent', v); ckSet(v); allSet(v);
     if (v === 'yes') pixelStart(); else pixelStop();
-    if (v === 'no') { pending.length = 0; vDel(); try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
-    else { const q2 = pending.splice(0); for (const a of q2) track(a[0], a[1], a[2]); }
+    if (v === 'no') { seen = false; pending.length = 0; vDel(); try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
+    else { const q2 = pending.splice(0); for (const a of q2) track(a[0], a[1], a[2]); if (!seen) track('view', debug ? 'debug check' : document.title); }
     const el = document.getElementById('br-privacy'); if (el) el.remove();
     room();
     if (document.getElementById('br-choice')) choice();
