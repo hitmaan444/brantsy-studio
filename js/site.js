@@ -303,17 +303,17 @@
     if (document.getElementById('br-choice')) choice();
     note('choice: ' + (v === 'yes' ? 'accepted' : 'declined'));
   }
-  // Shown straight away on a first visit: a clear card with two equal buttons, Don't count me and Count me in.
+  // Shown straight away on a first visit: a clear card with two equal buttons, No, thanks and Yes, together.
   // The site stays usable behind it; nothing is counted until Accept.
   function banner() {
     if (document.getElementById('br-privacy')) return;
     let ka = false; try { ka = (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka'; } catch (e) {}
     const T = ka ? {
-      h: 'თქვენც დაგთვალოთ?', p: 'ერთი შეხებით დაეხმარებით პატარა თბილისურ სტუდიას, გაიგოს, რომელი გვერდი და რეკლამა მუშაობს. ვიზიტებს BRANTSY-ის სამივე საიტზე ქუქი-ფაილებით ვითვლით, სახელების გარეშე, და Meta-ს (Facebook) ვუზიარებთ ჩვენი რეკლამებისთვის. თქვენი თანხმობის გარეშე არაფერი ითვლება.',
-      more: 'კონფიდენციალურობა', no: 'არ დამთვალოთ', yes: 'მეც დამთვალეთ', label: 'ქუქი-ფაილები და ვიზიტების სტატისტიკა'
+      h: 'გავუმჯობესდეთ ერთად?', p: 'ერთი შეხებით დაეხმარებით პატარა თბილისურ სტუდიას, გაიგოს, რომელი გვერდი და რეკლამა მუშაობს. ვიზიტებს BRANTSY-ის სამივე საიტზე ქუქი-ფაილებით ვითვლით, სახელების გარეშე, და Meta-ს (Facebook) ვუზიარებთ ჩვენი რეკლამებისთვის. თქვენი თანხმობის გარეშე არაფერი ითვლება.',
+      more: 'კონფიდენციალურობა', no: 'არა, მადლობა', yes: 'კი, ერთად', label: 'ქუქი-ფაილები და ვიზიტების სტატისტიკა'
     } : {
-      h: 'Can we count you in?', p: 'One tap helps a small Tbilisi studio see which pages and ads work. We use cookies to count visits on all three BRANTSY sites, with no names, and share them with Meta (Facebook) for our ads. Nothing is counted without your yes.',
-      more: 'Privacy', no: 'Don\'t count me', yes: 'Count me in', label: 'Cookies and visit stats'
+      h: 'Shall we get better together?', p: 'One tap helps a small Tbilisi studio see which pages and ads work. We use cookies to count visits on all three BRANTSY sites, with no names, and share them with Meta (Facebook) for our ads. Nothing is counted without your yes.',
+      more: 'Privacy', no: 'No, thanks', yes: 'Yes, together', label: 'Cookies and visit stats'
     };
     if (!document.getElementById('br-privacy-css')) {
       const st = document.createElement('style');
@@ -381,11 +381,11 @@
     let el = document.getElementById('br-choice');
     let ka = false; try { ka = (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka'; } catch (e) {}
     const T = ka ? {
-      h: 'შენც დაგთვალო?', p: 'ერთი შეხებით დაეხმარები პატარა თბილისურ სტუდიას, გაიგოს, რომელი გვერდი და რეკლამა მუშაობს. ვიზიტებს BRANTSY-ის სამივე საიტზე ქუქი-ფაილებით ვითვლი, სახელების გარეშე, და Meta-ს (Facebook) ვუზიარებ ჩემი რეკლამებისთვის. შენი თანხმობის გარეშე არაფერი ითვლება.',
-      no: 'არ დამთვალოთ', yes: 'მეც დამთვალეთ', on: 'შენი ვიზიტი ითვლება, მადლობა! ⚡', off: 'შენი ვიზიტი არ ითვლება.', ch: 'შეცვლა', more: 'კონფიდენციალურობა'
+      h: 'გავუმჯობესდეთ ერთად?', p: 'ერთი შეხებით დაეხმარები პატარა თბილისურ სტუდიას, გაიგოს, რომელი გვერდი და რეკლამა მუშაობს. ვიზიტებს BRANTSY-ის სამივე საიტზე ქუქი-ფაილებით ვითვლი, სახელების გარეშე, და Meta-ს (Facebook) ვუზიარებ ჩემი რეკლამებისთვის. შენი თანხმობის გარეშე არაფერი ითვლება.',
+      no: 'არა, მადლობა', yes: 'კი, ერთად', on: 'შენი ვიზიტი ითვლება, მადლობა! ⚡', off: 'შენი ვიზიტი არ ითვლება.', ch: 'შეცვლა', more: 'კონფიდენციალურობა'
     } : {
-      h: 'Can I count you in?', p: 'One tap helps a small Tbilisi studio see which pages and ads work. I use cookies to count visits on all three BRANTSY sites, with no names, and share them with Meta (Facebook) for my ads. Nothing is counted without your yes.',
-      no: 'Don\'t count me', yes: 'Count me in', on: 'You\'re counted in, thank you! ⚡', off: 'You\'re not counted.', ch: 'Change', more: 'Privacy'
+      h: 'Shall we get better together?', p: 'One tap helps a small Tbilisi studio see which pages and ads work. I use cookies to count visits on all three BRANTSY sites, with no names, and share them with Meta (Facebook) for my ads. Nothing is counted without your yes.',
+      no: 'No, thanks', yes: 'Yes, together', on: 'Your visit is counted, thank you! ⚡', off: 'Your visit is not counted.', ch: 'Change', more: 'Privacy'
     };
     if (!document.getElementById('br-choice-css')) {
       const st = document.createElement('style'); st.id = 'br-choice-css';
