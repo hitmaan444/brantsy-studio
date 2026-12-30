@@ -263,17 +263,17 @@ function drawLeads(){
    edit('orders',{client_id:c.id,package:l.package,title:l.business||l.name,status:'brief'},{after:()=>{location.hash='#orders'}});toast('Client added')}})}
 
 // ───── Early access (BRANTSY Interiors) ─────
-const EARLY='Interiors early access',isEarly=l=>l.package===EARLY;
+const EARLY='Interiors early access',isEarly=l=>l.package===EARLY,TEST='%@example.com',isTest=l=>/@example\.com$/i.test(l.contact||''); // example.com can't belong to anyone: only our own tests use it
 // The form writes its details as "Label: value" lines in the message
 const early1=l=>{const g=k=>((l.message||'').match(new RegExp('(?:^|\\n|\\. )'+k+': ([^\\n]*)'))||[])[1]||'';return{date:when(l.created_at),email:l.contact,code:(g('Code').match(/^BI-[A-Z0-9]{4}-[A-Z0-9]{4}/)||[''])[0],lang:{ka:'Georgian',en:'English'}[g('Language').slice(0,2)]||'',device:g('Device'),from:[g('Came from'),l.utm_source,l.utm_campaign].filter(Boolean).join(' · '),zone:g('Time zone'),ok:g('Confirmed')}};
 async function early(){let a=[];for(let f=0;f<60000;f+=1000){const{data,error}=await db.from('leads').select('*').eq('package',EARLY).order('created_at',{ascending:false}).order('id').range(f,f+999);if(error){toast(error.message);break}a=a.concat(data);if(data.length<1000)break}S.early=a;S.eq='';drawEarly()}
 const csvCell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}; // a leading ' stops Excel running a cell as a formula
 function drawEarly(){
  const all=S.early.map(l=>({l,...early1(l)})),q=S.eq.toLowerCase(),rows=all.filter(r=>!q||[r.email,r.code,r.from,r.device,r.l.notes].join(' ').toLowerCase().includes(q));
- const mails=[...new Set(all.map(r=>r.email.trim().toLowerCase()).filter(Boolean))];$('n-early').hidden=!all.length;$('n-early').textContent=all.length;
+ const mails=[...new Set(all.filter(r=>!isTest(r.l)).map(r=>r.email.trim().toLowerCase()).filter(Boolean))];$('n-early').hidden=!mails.length;$('n-early').textContent=mails.length;
  app.innerHTML=`<div class="bar"><h2>Early access</h2><input id="eq" type="search" placeholder="Search email or code" value="${esc(S.eq)}" style="max-width:260px"><button class="s" id="ecopy" ${mails.length?'':'disabled'}>Copy all emails</button><button class="s" id="ecsv" ${all.length?'':'disabled'}>Download for Excel</button></div>
- <p class="lead-in"><b>${mails.length}</b> ${mails.length===1?'person':'people'} asked for a BRANTSY Interiors code. <b>${all.filter(r=>r.ok).length}</b> typed the code and confirmed.</p>
- <div class="list">${rows.length?rows.map(r=>`<div class="it" data-id="${r.l.id}"><div class="top"><b><a href="mailto:${esc(encodeURIComponent(r.email).replace('%40','@'))}">${esc(r.email)}</a></b>${r.code?`<span>Code: <b>${esc(r.code)}</b></span>`:''}<span class="mute">${r.date}</span></div>
+ <p class="lead-in"><b>${mails.length}</b> ${mails.length===1?'person':'people'} asked for a BRANTSY Interiors code. <b>${all.filter(r=>r.ok&&!isTest(r.l)).length}</b> typed the code and confirmed.${all.some(r=>isTest(r.l))?` ${all.filter(r=>isTest(r.l)).length} more marked Test ${all.filter(r=>isTest(r.l)).length===1?'is':'are'} from trying out the form, and not counted.`:''}</p>
+ <div class="list">${rows.length?rows.map(r=>`<div class="it" data-id="${r.l.id}"><div class="top"><b><a href="mailto:${esc(encodeURIComponent(r.email).replace('%40','@'))}">${esc(r.email)}</a></b>${isTest(r.l)?'<span class="st">Test</span>':''}${r.code?`<span>Code: <b>${esc(r.code)}</b></span>`:''}<span class="mute">${r.date}</span></div>
   <div class="top mute">${[['Language',r.lang],['Device',r.device],['Came from',r.from],['Time zone',r.zone],['Confirmed',r.ok||'not yet']].filter(x=>x[1]).map(([a,b])=>`<span>${a}: ${esc(b)}</span>`).join('')}</div>
   <label>Notes<textarea data-notes rows="1">${esc(r.l.notes)}</textarea></label><div class="acts"><button class="s r" data-del>Delete</button></div></div>`).join(''):`<div class="empty"><b>Nobody here yet</b><span class="mute">${all.length?'Try another search.':'When someone gets a code on interiors.brantsy.com, they show up here.'}</span></div>`}</div>`;
  $('eq').oninput=e=>{S.eq=e.target.value;const p=e.target.selectionStart;drawEarly();$('eq').focus();$('eq').setSelectionRange(p,p)};
@@ -340,7 +340,7 @@ const dur=s=>s==null?'–':s<60?Math.round(s)+' sec':Math.floor(s/60)+' min '+Ma
 let LN=null;try{LN=new Intl.DisplayNames(['en'],{type:'language'})}catch(e){}
 const PAGES={'/brantsy/':'Main page (BRANTSY)','/brantsy/privacy.html':'Privacy page (main site)','/brantsy-studio/':'Studio site','/brantsy-studio/privacy.html':'Privacy page (studio site)','/brantsy/studio/':'Old studio page (main site)','/brantsy-interiors/':'Interiors page','/brantsy/admin/':'Admin link (main site)','/':'Main page (BRANTSY)'};
 const SECTIONS={work:'Sites we made',packages:'Packages',contact:'Contact form',top:'Top of page'};
-const pageName=p=>{const k=(p||'').replace(/index\.html$/,'')||'/';return PAGES[k]||PAGES[k+'/']||k};
+const pageName=p=>{const k=(p||'').replace(/index\.html$/,'')||'/';return PAGES[k]||PAGES[k+'/']||k.replace(/^\/brantsy-studio\//,'Studio: ').replace(/^\/brantsy\//,'Main site: ').replace(/(.)\/$/,'$1')};
 const pageShort=p=>pageName(p).replace(/ \(.*\)$/,'');
 function hostName(h){h=(h||'').replace(/^www\.|^m\.|^l\.|^lm\./,'');
  const known={'facebook.com':'Facebook','instagram.com':'Instagram','google.com':'Google search','google.ge':'Google search','bing.com':'Bing search','t.co':'X (Twitter)','youtube.com':'YouTube','tiktok.com':'TikTok','linkedin.com':'LinkedIn','hitmaan444.github.io':'your own sites','brantsy.com':'your own sites','studio.brantsy.com':'your own sites','iraklijaparize.com':'Irakli Japaridze site','wa.me':'WhatsApp','t.me':'Telegram'};
@@ -361,17 +361,18 @@ function clickName(e){
  if(to.startsWith('/')){const [p,h]=to.split('#');dest=h?'goes to '+(SECTIONS[h]||h):(pageName(p)===pageName(e.page)?'':'opens '+pageName(p))}
  else if(to){const hp=to.indexOf('/'),h=hp<0?to:to.slice(0,hp);dest='opens '+(h==='hitmaan444.github.io'?pageName(to.slice(hp)):h==='studio.brantsy.com'?pageName('/brantsy-studio'+to.slice(hp)):h==='interiors.brantsy.com'?pageName('/brantsy-interiors'+to.slice(hp)):(h==='brantsy.com'||h==='www.brantsy.com')?pageName('/brantsy'+to.slice(hp)):hostName(h))}
  return '“'+(text||'button')+'”'+(dest?' → '+dest:'')+where}
-// Paid ads carry utm_medium=paid (or cpc, ads…), or a utm_campaign on a Facebook/Instagram link.
+// Paid ads carry utm_medium=paid (or cpc, ads…). A utm_campaign alone is the name of a free post: BRANTSY's daily posts carry one.
 // Meta adds fbclid to every tapped link, ads and free posts alike, so fbclid alone means a free post or story.
 const PAID_MED=/^(paid|paid[_-]?social|paidsocial|cpc|ppc|cpm|ads?|sponsored)$/i,META_SRC=/^(facebook|fb|ig|instagram|meta)$/i;
 const metaApp=(e,host)=>/^(ig|instagram)$/i.test(e.utm_source||'')||/(^|\.)instagram\.com$/.test(host(e.referrer)||'')||/Instagram/.test(e.browser||'')?'Instagram':'Facebook';
+const LINKS={tiktok:'TikTok',youtube:'YouTube',google:'Google',telegram:'Telegram',whatsapp:'WhatsApp',linkedin:'LinkedIn',message:'Message'};
 function srcName(e,host){
  const s=e.utm_source||'',meta=META_SRC.test(s),tail=(e.utm_campaign?' · '+e.utm_campaign:'')+(e.utm_content?' · '+e.utm_content:'');
- if(PAID_MED.test(e.utm_medium||'')||(meta&&!e.utm_medium&&e.utm_campaign))return (meta?metaApp(e,host):s||'Other')+' ad (paid)'+tail;
+ if(PAID_MED.test(e.utm_medium||''))return (meta?metaApp(e,host):s||'Other')+' ad (paid)'+tail;
  if(meta)return metaApp(e,host)+' post or story (free)'+tail;
- if(s)return s+' link'+tail;
+ if(s)return (LINKS[s.toLowerCase()]||s)+' link'+tail;
  const h=host(e.referrer);
- if(!h){if(/^(Instagram|Facebook|Messenger) app$/.test(e.browser||''))return e.browser.replace(/ app$/,'').replace('Messenger','Facebook')+' post or story (free)';return 'Direct (typed the address or saved link)'}
+ if(!h){if(/^(Instagram|Facebook|Messenger) app$/.test(e.browser||''))return e.browser.replace(/ app$/,'').replace('Messenger','Facebook')+' post or story (free)';if(/^(TikTok|Telegram|WhatsApp|LINE) app$/.test(e.browser||''))return e.browser.replace(/ app$/,'')+' link';return 'Direct (typed the address or saved link)'}
  const n=hostName(h);if(n==='Instagram'||n==='Facebook')return n+' post or story (free)';return n==='your own sites'?'From your other site':n}
 const langName=l=>{if(!l)return '';try{const[a,b]=l.split('-');const n=LN?LN.of(a):a;let r=b&&RN?RN.of(b.toUpperCase()):'';return n+(r?' ('+r+')':'')}catch(e){return l}};
 const screenName=e=>{const s=e.screen;if(!s)return '';const m=s.match(/^(\d+)x(\d+)/);if(!m)return s;const d={mobile:'phone',tablet:'tablet',desktop:'computer'}[e.device];return m[1]+' × '+m[2]+(d?' · '+d:'')};
@@ -403,8 +404,9 @@ function summarize(ev,leads,site,firstSeen,from){
  const debug=new Set(ev.filter(e=>e.type==='view'&&e.label==='debug check').map(e=>e.session));
  ev=ev.filter(e=>inSite(e)&&!debug.has(e.session));
  const V=new Map();
- for(const e of ev){let v=V.get(e.session);
-  if(!v){if(e.type!=='view')continue;v={first:e,vid:vidOf(e.session),site:siteOf(e.page),src:srcName(e,host),pages:[],clicks:0,contact:0,tg:0,fbt:0,lead:false,time:new Map(),scroll:new Map(),last:e.created_at};V.set(e.session,v)}
+ // Page opens first: what a visitor did before tapping Accept is saved in one go, so a tap can land a moment before its page open
+ for(const e of ev)if(e.type==='view'&&!V.has(e.session))V.set(e.session,{first:e,vid:vidOf(e.session),site:siteOf(e.page),src:srcName(e,host),pages:[],clicks:0,contact:0,tg:0,fbt:0,lead:false,time:new Map(),scroll:new Map(),last:e.created_at});
+ for(const e of ev){const v=V.get(e.session);if(!v)continue;
   v.last=e.created_at;const p=pageShort(e.page);
   if(e.type==='view'&&!v.pages.includes(p))v.pages.push(p);
   if(e.type==='click'){v.clicks++;if(isContactTap(e)){v.contact++;if(isTgTap(e))v.tg++;else v.fbt++}}
@@ -413,7 +415,7 @@ function summarize(ev,leads,site,firstSeen,from){
  const vis=[...V.values()];
  for(const v of vis){v.secs=v.time.size?[...v.time.values()].reduce((a,b)=>a+b,0):null;v.depth=v.scroll.size?Math.max(...v.scroll.values()):null}
  const views=ev.filter(e=>e.type==='view'),clicks=ev.filter(e=>e.type==='click');
- const L=leads.filter(l=>site==='all'?!isEarly(l):leadSite(l)===site),signups=leads.filter(isEarly).length;
+ const L=leads.filter(l=>site==='all'?!isEarly(l):leadSite(l)===site),signups=new Set(leads.filter(l=>isEarly(l)&&!isTest(l)).map(l=>(l.contact||'').trim().toLowerCase())).size;
  // People: visits with the same visitor number are one person; older visits (before Dec 23) have none, so each counts as one
  
  const vids=new Set(vis.map(v=>v.vid).filter(Boolean));
@@ -447,11 +449,11 @@ function worldMap(byCode,total){
  const paths=Object.entries(W.s).map(([c,d])=>`<path d="${d}" data-c="${c}" style="${shade(byCode[c]||0)}"${byCode[c]?' class="on"':''}/>`).join('');
  const dots=Object.entries(byCode).filter(([c])=>W.p[c]).sort((a,b)=>b[1]-a[1]).map(([c,n])=>{const[x,y]=W.p[c];return `<circle cx="${x}" cy="${y}" r="${(4+14*Math.sqrt(n/mx)).toFixed(1)}" data-c="${c}"/>`}).join('');
  return `<div><div class="map"><svg viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="World map of visitor countries">${paths}<g class="dots">${dots}</g></svg><div class="tip" hidden></div></div>
- <div class="legend"><span>Fewer</span><i></i><span>More visitors</span><span class="mute">Hover or tap a country</span></div></div>`}
+ <div class="legend"><span>Fewer</span><i></i><span>More visits</span><span class="mute">Hover or tap a country</span></div></div>`}
 function wireMap(byCode,total){
  const box=app.querySelector('.map');if(!box)return;const tip=box.querySelector('.tip');
  const show=(el,ev)=>{const c=el.dataset.c,n=byCode[c]||0;
-  tip.innerHTML=`<b>${flag(c)}${esc(cname(c))}</b><br>${n?`${num(n)} visitor${n>1?'s':''} · ${pctOf(n,total)}% of visitors with a known country`:'No visitors'}`;
+  tip.innerHTML=`<b>${flag(c)}${esc(cname(c))}</b><br>${n?`${num(n)} visit${n>1?'s':''} · ${pctOf(n,total)}% of visits with a known country`:'No visits'}`;
   tip.hidden=false;const r=box.getBoundingClientRect();let x=ev.clientX-r.left,y=ev.clientY-r.top;
   tip.style.left=Math.min(Math.max(x,70),r.width-70)+'px';tip.style.top=Math.max(y-12,40)+'px'};
  box.querySelectorAll('[data-c]').forEach(el=>{el.addEventListener('pointermove',e=>show(el,e));el.addEventListener('click',e=>{e.stopPropagation();show(el,e)})});
@@ -468,9 +470,9 @@ async function stats(){
   S.statCache=null;app.innerHTML=bar+`<p class="mute">Loading visits…</p>`;wire();
   const since=new Date();since.setHours(0,0,0,0);since.setDate(since.getDate()-(r-1));
   const prev=new Date(since);prev.setDate(prev.getDate()-r);
-  let ev=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('events').select('*').gte('created_at',prev.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}ev=ev.concat(data);if(data.length<1000)break}
-  let ld=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('leads').select('created_at,source,package').gte('created_at',prev.toISOString()).order('created_at').order('id').range(from,from+999);if(error){toast(error.message);break}ld=ld.concat(data);if(data.length<1000)break}
-  let older=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('events').select('session,page,created_at,label').eq('type','view').like('session','%-%').lt('created_at',prev.toISOString()).order('created_at').range(from,from+999);if(error){toast(error.message);break}older=older.concat(data);if(data.length<1000)break}
+  let ev=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('events').select('*').gte('created_at',prev.toISOString()).order('created_at').order('id').range(from,from+999);if(error){toast(error.message);break}ev=ev.concat(data);if(data.length<1000)break}
+  let ld=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('leads').select('created_at,source,package,contact').gte('created_at',prev.toISOString()).order('created_at').order('id').range(from,from+999);if(error){toast(error.message);break}ld=ld.concat(data);if(data.length<1000)break}
+  let older=[];for(let from=0;from<60000;from+=1000){const{data,error}=await db.from('events').select('session,page,created_at,label').eq('type','view').like('session','%-%').lt('created_at',prev.toISOString()).order('created_at').order('id').range(from,from+999);if(error){toast(error.message);break}older=older.concat(data);if(data.length<1000)break}
   const allViews=older.concat(ev.filter(x=>x.type==='view')),dbg=new Set(allViews.filter(x=>x.label==='debug check').map(x=>x.session));
   const firstSeen={};for(const e of allViews){const id=vidOf(e.session);if(!id||dbg.has(e.session))continue;const f=firstSeen[id]||(firstSeen[id]={});for(const k of ['all',siteOf(e.page)])if(!f[k]||e.created_at<f[k])f[k]=e.created_at}
   const cut=since.toISOString(),isNow=x=>x.created_at>=cut;
@@ -534,18 +536,18 @@ async function stats(){
   ${kpi(A.people,P.people,'Unique visitors',`Counted from ${sinceDay}, when ${inter?'this page':'the sites'} started recognising returning visitors. Each person counts once, however often they come back${A.known&&A.known-A.fresh>0?`: <b>${num(A.fresh)}</b> new, <b>${num(A.known-A.fresh)}</b> had been here before`:''}.`)}
   ${kpi(nV,P.vis.length,'Visits','Each time someone opened the site in a browser tab. One person can visit several times.')}
   ${kpi(A.views.length,P.views.length,'Pages opened','Every page load, so one visit can open several.')}
-  ${kpi(A.fb,P.fb,'From Facebook & Instagram',`Visitors from your posts, stories and paid ads there (<b>${num(A.paid)}</b> paid)${nV?`: <b>${pctOf(A.fb,nV)}%</b> of all visitors`:''}.`)}
+  ${kpi(A.fb,P.fb,'From Facebook & Instagram',`Visits from your posts, stories and paid ads there (<b>${num(A.paid)}</b> paid)${nV?`: <b>${pctOf(A.fb,nV)}%</b> of all visitors`:''}.`)}
   ${inter?'':kpi(A.contact,P.contact,'Telegram & Facebook taps',`Taps on the Telegram chat button (<b>${num(A.tg)}</b>) or a Facebook button (<b>${num(A.fbt)}</b>).`)}
   ${inter?'':kpi(A.leads.length,P.leads.length,'Contact forms sent','Messages sent with the form. These are in the <a href="#leads">Leads</a> tab.',1)}
   ${site==='all'||inter?kpi(A.signups,P.signups,'Early access sign-ups','Everyone who asked for a code on interiors.brantsy.com, also those who said no to visit counting. Their emails are in the <a href="#early">Early access</a> tab.',inter):''}
  </div>
- <p class="facts">${[devT?`On a phone: <b>${pctOf(dev.mobile+dev.tablet,devT)}%</b>`:'',avgT!=null?`Average time on site: <b>${dur(avgT)}</b>`:'',avgS!=null?`Average scroll: <b>${Math.round(avgS)}%</b> of the page`:''].filter(Boolean).join('<span aria-hidden="true"> · </span>')}</p>
+ <p class="facts">${[devT?`On a phone or tablet: <b>${pctOf(dev.mobile+dev.tablet,devT)}%</b>`:'',avgT!=null?`Average time on site: <b>${dur(avgT)}</b>`:'',avgS!=null?`Average scroll: <b>${Math.round(avgS)}%</b> of the page`:''].filter(Boolean).join('<span aria-hidden="true"> · </span>')}</p>
  ${panel(r===1?'Visits today, by hour':'Visits per day',both?'Each bar is one '+(r===1?'hour':'day')+', split by site (colours in the key under the chart). Hover or tap a bar for the numbers.':'Each bar is one '+(r===1?'hour':'day')+'. Hover or tap a bar for the number.',nV?chart:'<p class="mute">No visits yet.</p>','wide')}
  ${panel(r===1?'Pages opened today, by hour':'Pages opened per day','Every page load, repeats included, so this is higher than visits. '+(both?'Split by site, as in the key under the chart. ':'')+'Hover or tap a bar for the numbers.',A.views.length?chartViews:'<p class="mute">No pages opened yet.</p>','wide')}
- ${panel('Where visitors are','Each country is coloured by how many visitors it had. The bigger the dot, the more visitors.',`<div class="mapwrap">${worldMap(byCode,nV-unknown)}<div>${ranked(ctry,nV-unknown,'No countries yet.',10)}<p class="mute small">Shares are out of the ${num(nV-unknown)} visitor${nV-unknown===1?'':'s'} with a known country. ${guessed?`${guessed} guessed from the visitor's time zone. `:''}${unknown?`${unknown} more had no country, mostly visits from before Dec 22, when countries started being saved.`:''}</p></div></div>`,'wide')}
+ ${panel('Where visitors are','Each country is coloured by how many visits came from it. The bigger the dot, the more visits.',`<div class="mapwrap">${worldMap(byCode,nV-unknown)}<div>${ranked(ctry,nV-unknown,'No countries yet.',10)}<p class="mute small">Shares are out of the ${num(nV-unknown)} visit${nV-unknown===1?'':'s'} with a known country. ${guessed?`${guessed} guessed from the visitor's time zone. `:''}${unknown?`${unknown} more had no country, mostly visits from before Dec 22, when countries started being saved.`:''}</p></div></div>`,'wide')}
  <div class="grid2">
-  ${panel('How visitors came','What brought each visitor: a paid ad, a free Facebook or Instagram post or story, a link on another site, or the address typed in.',ranked(tally(vis,v=>v.src),nV,'No visits yet.'))}
-  ${panel('How far visitors went','Out of everyone who opened the site, how many took each next step.',nV?funnel:'<p class="mute">No visits yet.</p>')}
+  ${panel('How visitors came','What brought each visit: a paid ad, a free Facebook or Instagram post or story, a link on another site, or the address typed in.',ranked(tally(vis,v=>v.src),nV,'No visits yet.'))}
+  ${panel('How far visitors went','Out of all visits, how many took each next step.',nV?funnel:'<p class="mute">No visits yet.</p>')}
   ${panel('Phone or computer','What visitors used to open the site.',devT?split+`<h4>Most common devices</h4>`+ranked(tally(firsts,deviceName),nV,'',5):'<p class="mute">Shows once new visits come in.</p>')}
   ${panel('What they tapped','The links and buttons tapped most. “→” shows where the tap took them.',ranked(tally(A.clicks,clickName),A.clicks.length,'No taps yet.'))}
  </div>
@@ -557,7 +559,7 @@ async function stats(){
   ${panel('Languages','The language their phone or computer is set to.',ranked(tally(firsts,e=>langName(e.lang)),nV,'Shows once new visits come in.'))}
  </div></details>
  ${panel('Latest visitors','Newest first. Each row is one visit. ★ New visitor marks someone here for the first time (counted from '+sinceDay+', like the Unique visitors box). Not known means the visit came before the visitor\'s browser had the new counting.',recent.length?`<div class="vtw"><table class="vt"><thead><tr><th>When</th><th>Visitor</th><th>Site</th><th>Country</th><th>Came from</th><th>Device</th><th>Pages</th><th>Time</th><th>Scrolled</th><th>Taps</th></tr></thead><tbody>${rows}</tbody></table></div>${recent.length>S.shown?`<button class="s" id="more">Show ${Math.min(25,recent.length-S.shown)} more (${recent.length-S.shown} left)</button>`:''}`:'<p class="mute">No visits yet.</p>','wide')}
- <p class="mute small">Only visitors who tapped Accept on the privacy card are counted, so the real number of visitors can be higher. Contact forms are counted from the form itself. Tip: add <code>?utm_source=facebook&amp;utm_medium=paid&amp;utm_campaign=reel1</code> to each paid ad link (<code>utm_source=instagram</code> for Instagram ads), and “How visitors came” shows it as a paid ad and which ad brought each person. Links in free posts, stories and bios need nothing: they show as “post or story (free)”.</p>`;
+ <p class="mute small">Only visitors who tapped Accept are counted (on the card on brantsy.com, at the bottom of the page on the studio and interiors sites), so the real number of visitors can be higher. Contact forms are counted from the form itself. Tip: add <code>?utm_source=facebook&amp;utm_medium=paid&amp;utm_campaign=reel1</code> to each paid ad link (<code>utm_source=instagram</code> for Instagram ads), and “How visitors came” shows it as a paid ad and which ad brought each person. Links in free posts, stories and bios need nothing: they show as “post or story (free)”, with the post’s name when the link has a <code>utm_campaign</code>.</p>`;
  wire();wireMap(byCode,nV-unknown);
  const mb=$('more');if(mb)mb.onclick=()=>{S.shown+=25;draw()};
  }}
@@ -579,7 +581,7 @@ async function start(){
  if(!me){$('tabs').hidden=true;app.innerHTML=`<div class="gate"><h1>Almost there</h1><p>This account is signed in but isn't an admin yet. In Supabase, open SQL Editor and run:</p><code>insert into public.admins (user_id) values ('${esc(u.id)}');</code><button class="p" id="rt">I ran it, try again</button></div>`;$('rt').onclick=start;return}
  $('tabs').hidden=false;
  db.from('leads').select('id',{count:'exact',head:true}).eq('status','new').neq('package',EARLY).then(({count})=>{$('n-new').hidden=!count;$('n-new').textContent=count||''});
- db.from('leads').select('id',{count:'exact',head:true}).eq('package',EARLY).then(({count})=>{$('n-early').hidden=!count;$('n-early').textContent=count||''});
+ db.from('leads').select('id',{count:'exact',head:true}).eq('package',EARLY).not('contact','ilike',TEST).then(({count})=>{$('n-early').hidden=!count;$('n-early').textContent=count||''});
  route()}
 $('out').onclick=async()=>{await db.auth.signOut();login('Signed out.')};
 addEventListener('hashchange',()=>{if(!$('tabs').hidden)route()});

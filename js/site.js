@@ -23,6 +23,8 @@
   const shared = /(^|\.)brantsy\.com$/.test(location.hostname);
   const ckGet = () => { const m = document.cookie.match(/(?:^|; )br_consent=(yes|no)/); return m ? m[1] : null; };
   const ckSet = v => { if (shared) try { document.cookie = 'br_consent=' + v + '; domain=brantsy.com; path=/; max-age=31536000; SameSite=Lax; Secure'; } catch (e) {} };
+  // br_all marks a choice made since Dec 30, when the text began to name all three sites: only then interiors.brantsy.com counts without asking again
+  const allSet = v => { if (shared) try { document.cookie = 'br_all=' + (v === 'yes' ? '1' : '') + '; domain=brantsy.com; path=/; max-age=' + (v === 'yes' ? 31536000 : 0) + '; SameSite=Lax; Secure'; } catch (e) {} };
   let consent = ls.get('br_consent') || (shared ? ckGet() : null);
   if (consent && shared && !ckGet()) ckSet(consent);
   if (consent && !ls.get('br_consent')) ls.set('br_consent', consent);
@@ -289,7 +291,7 @@
 
   // ── Cookie banner: Accept or Decline. Decline stops all counting on this browser. ──
   function setConsent(v) {
-    consent = v; ls.set('br_consent', v); ckSet(v);
+    consent = v; ls.set('br_consent', v); ckSet(v); allSet(v);
     if (v === 'yes') pixelStart(); else pixelStop();
     if (v === 'no') { pending.length = 0; vDel(); try { sessionStorage.removeItem('br_sid'); sessionStorage.removeItem('br_utm'); } catch (e) {} }
     else { const q2 = pending.splice(0); for (const a of q2) track(a[0], a[1], a[2]); }
@@ -304,10 +306,10 @@
     if (document.getElementById('br-privacy')) return;
     let ka = false; try { ka = (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka'; } catch (e) {}
     const T = ka ? {
-      h: 'ქუქი-ფაილები?', p: 'ვიზიტებს ვითვლით, სახელების გარეშე, რომ გავიგოთ, რომელი გვერდი და რეკლამა მუშაობს, და მათ Meta-ს (Facebook) ვუზიარებთ ჩვენი რეკლამებისთვის. თქვენი თანხმობის გარეშე არაფერი ითვლება.',
+      h: 'ქუქი-ფაილები?', p: 'ვიზიტებს BRANTSY-ის სამივე საიტზე ვითვლით, სახელების გარეშე, რომ გავიგოთ, რომელი გვერდი და რეკლამა მუშაობს, და მათ Meta-ს (Facebook) ვუზიარებთ ჩვენი რეკლამებისთვის. თქვენი თანხმობის გარეშე არაფერი ითვლება.',
       more: 'კონფიდენციალურობა', no: 'უარი', yes: 'ვეთანხმები', label: 'ქუქი-ფაილები და ვიზიტების სტატისტიკა'
     } : {
-      h: 'Cookies?', p: 'We count visits, with no names, to see which pages and ads work, and share them with Meta (Facebook) for our ads. Nothing is counted unless you accept.',
+      h: 'Cookies?', p: 'We count visits on all three BRANTSY sites, with no names, to see which pages and ads work, and share them with Meta (Facebook) for our ads. Nothing is counted unless you accept.',
       more: 'Privacy', no: 'Decline', yes: 'Accept', label: 'Cookies and visit stats'
     };
     if (!document.getElementById('br-privacy-css')) {
@@ -376,10 +378,10 @@
     let el = document.getElementById('br-choice');
     let ka = false; try { ka = (window.BR_I18N && window.BR_I18N.lang ? window.BR_I18N.lang() : localStorage.getItem('brantsy_lang')) === 'ka'; } catch (e) {}
     const T = ka ? {
-      p: 'ვიზიტებს ვითვლი, სახელების გარეშე, რომ გავიგო, რომელი გვერდი და რეკლამა მუშაობს, და მათ Meta-ს (Facebook) ვუზიარებ ჩემი რეკლამებისთვის. შენი თანხმობის გარეშე არაფერი ითვლება.',
+      p: 'ვიზიტებს BRANTSY-ის სამივე საიტზე ვითვლი, სახელების გარეშე, რომ გავიგო, რომელი გვერდი და რეკლამა მუშაობს, და მათ Meta-ს (Facebook) ვუზიარებ ჩემი რეკლამებისთვის. შენი თანხმობის გარეშე არაფერი ითვლება.',
       no: 'უარი', yes: 'ვეთანხმები', on: 'ვიზიტების დათვლა: ჩართულია.', off: 'ვიზიტების დათვლა: გამორთულია.', ch: 'შეცვლა', more: 'კონფიდენციალურობა'
     } : {
-      p: 'I count visits, with no names, to see which pages and ads work, and share them with Meta (Facebook) for my ads. Nothing is counted unless you accept.',
+      p: 'I count visits on all three BRANTSY sites, with no names, to see which pages and ads work, and share them with Meta (Facebook) for my ads. Nothing is counted unless you accept.',
       no: 'Decline', yes: 'Accept', on: 'Visit counting: on.', off: 'Visit counting: off.', ch: 'Change', more: 'Privacy'
     };
     if (!document.getElementById('br-choice-css')) {
