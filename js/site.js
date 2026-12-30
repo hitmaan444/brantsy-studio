@@ -25,9 +25,10 @@
   const ckSet = v => { if (shared) try { document.cookie = 'br_consent=' + v + '; domain=brantsy.com; path=/; max-age=31536000; SameSite=Lax; Secure'; } catch (e) {} };
   // br_all marks a choice made since Dec 30, when the text began to name all three sites: only then interiors.brantsy.com counts without asking again
   const allSet = v => { if (shared) try { document.cookie = 'br_all=' + (v === 'yes' ? '1' : '') + '; domain=brantsy.com; path=/; max-age=' + (v === 'yes' ? 31536000 : 0) + '; SameSite=Lax; Secure'; } catch (e) {} };
-  let consent = ls.get('br_consent') || (shared ? ckGet() : null);
+  // The cookie holds the newest choice made on any of the sites; this site's own copy may be older
+  let consent = (shared ? ckGet() : null) || ls.get('br_consent');
   if (consent && shared && !ckGet()) ckSet(consent);
-  if (consent && !ls.get('br_consent')) ls.set('br_consent', consent);
+  if (consent && ls.get('br_consent') !== consent) ls.set('br_consent', consent);
   // Nothing is sent until the visitor taps Accept; until then events wait here, and Decline throws them away.
   const allowed = () => consent === 'yes';
   const pending = [];

@@ -134,7 +134,7 @@ button{font:700 15px system-ui,-apple-system,sans-serif;border-radius:999px;padd
 <script>
 (function(){
  const now=document.getElementById('now');
- const get=()=>{try{return localStorage.getItem('br_consent')}catch(e){return null}};
+ const get=()=>{try{return (/(^|\.)brantsy\.com$/.test(location.hostname)&&(document.cookie.match(/(?:^|; )br_consent=(yes|no)/)||[])[1])||localStorage.getItem('br_consent')}catch(e){return null}};
  let L='en';try{L=(localStorage.getItem('brantsy_lang')||(/^ka\b/i.test(navigator.language||'')?'ka':'en'))==='ka'?'ka':'en'}catch(e){}
  const W={en:{yc:'Your choice:',by:'Accept counting',bn:'Decline counting',yes:'Accepted. Your visits are counted, and Meta Pixel is on.',no:'Declined. Nothing about your visits is sent.',none:'Not chosen yet. Nothing is counted until you accept.'},
   ka:{yc:'შენი არჩევანი:',by:'დათვლაზე თანხმობა',bn:'დათვლაზე უარი',yes:'მიღებულია. შენი ვიზიტები ითვლება და Meta Pixel ჩართულია.',no:'უარყოფილია. შენი ვიზიტების შესახებ არაფერი იგზავნება.',none:'ჯერ არ აგირჩევია. სანამ არ დაეთანხმები, არაფერი ითვლება.'}};
